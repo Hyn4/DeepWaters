@@ -25,6 +25,7 @@ import org.example.events.CameraControllerEvent;
 import org.example.events.CatchFishEvent;
 import org.example.events.StopFishingEvent;
 import org.example.utils.CameraState;
+import org.example.utils.FishingContext;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import org.joml.Vector3d;
@@ -151,7 +152,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
         CHECK_IF_STILL_IN_WATER(bobberPos);
 
-        CHECK_IF_CAUGHT(store);
+        CHECK_IF_CAUGHT(store, commandBuffer);
 
         MANAGE_TENSION(dt, store, fishermanComponent, playerRef, player, playerPos);
 
@@ -175,16 +176,16 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
     private void HANDLE_FISHING_LINE(CommandBuffer<EntityStore> commandBuffer){
         var playerHeadDirection = playerHeadRotation.getDirection();
-        var rodTipPos = new Vector3d(playerPos).add(0.0, 1.5, 0.0).add(new Vector3d(playerHeadDirection).mul(1.5));;
+        var rodTipPos = new Vector3d(playerPos).add(0.0, 1.5, 0.0).add(new Vector3d(playerHeadDirection).mul(1.0));;
         var lineVector = new Vector3d(bobberPos).sub(rodTipPos);
         double lineLength = lineVector.length();
         var direction = new Vector3d(lineVector).normalize();
-        double spacing = 0.05;
+        double spacing = 0.02;
 
         for (double dist = 0.0; dist < lineLength; dist += spacing) {
             Vector3d particlePos = new Vector3d(direction).mul(dist).add(rodTipPos);
             // Spawn a flat, stationary white particle
-            ParticleUtil.spawnParticleEffect("Water_Sprint2", particlePos, 0f, 0f, 0f, 0.05f, 0.2f, commandBuffer);
+            ParticleUtil.spawnParticleEffect("Water_Sprint2", particlePos, 0f, 0f, 0f, 0.01f, 0.2f, commandBuffer);
         }
     }
 
@@ -211,10 +212,10 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         ParticleUtil.spawnParticleEffect("Water_Sprint", bobberPos, 0f, 0f, 0f, splashScale, 1f, commandBuffer);
     }
 
-    private void CHECK_IF_CAUGHT(@NonNullDecl Store<EntityStore> store) {
+    private void CHECK_IF_CAUGHT(@NonNullDecl Store<EntityStore> store, CommandBuffer<EntityStore> commandBuffer) {
         if (distanceXZ <= 2 || distanceToPlayer <= 2) {
             SoundUtil.playSoundEvent3dToPlayer(player, fishComponent.getWaterMoveOutAudio(), SoundCategory.SFX, playerPos, store);
-            CatchFishEvent.dispatch(player, fishComponent.type.getItemId());
+            CatchFishEvent.dispatch(player, fishComponent.type.getItemId(), commandBuffer);
             STOP_FISHING();
         }
     }
@@ -242,7 +243,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     }
 
     private void CHECK_IF_STILL_IN_WATER(Vector3d bobberPos) {
-        fluidId = world.getFluidId((int) bobberPos.x, (int) Math.floor(bobberPos.y), (int) bobberPos.z);
+        fluidId = FishingContext.getFluidId(world, bobberPos);
         inWater = (fluidId == 7 || fluidId == 8 || fluidId == 12 || fluidId == 2);
 
         if (!inWater) {

@@ -2,12 +2,12 @@
   "RenderMode": "BlendLinear",
   "EmitOffset": {
     "X": {
-      "Min": -0.2,
-      "Max": 0.2
+      "Min": 0.0,
+      "Max": 0.0
     },
     "Y": {
-      "Min": 0.05,
-      "Max": 0.05
+      "Min": 0.0,
+      "Max": 0.0
     },
     "Z": {
       "Min": 0,
@@ -16,12 +16,10 @@
   },
   "LinearFiltering": true,
   "LightInfluence": 1,
-  "ParticleRotateWithSpawner": true,
-  "TrailSpawnerPositionMultiplier": 0.8,
-  "TrailSpawnerRotationMultiplier": 1,
+  "ParticleRotateWithSpawner": false,
   "MaxConcurrentParticles": 100,
   "ParticleLifeSpan": {
-    "Min": 0.8333333333333334,
+    "Min": 0.1,
     "Max": 1.3333333333333333
   },
   "SpawnRate": {

@@ -44,7 +44,7 @@ public class CatchFishHandler implements Consumer<CatchFishEvent> {
         playerRef.sendMessage(Message.raw("FISH!"));
         GiveXPEvent.dispatch(event.player(),50L);
 
-        ItemUtils.interactivelyPickupItem(event.player(), fishStack, spawnPos, store);
+        ItemUtils.interactivelyPickupItem(event.player(), fishStack, spawnPos, event.commandBuffer());
         playerRef.sendMessage(Message.raw("FISH!"));
 
     }

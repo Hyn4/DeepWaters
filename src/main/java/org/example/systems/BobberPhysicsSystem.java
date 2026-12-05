@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
+import com.hypixel.hytale.server.core.universe.world.chunk.heightmap.HeightmapColumn;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
@@ -28,6 +28,7 @@ import org.example.components.FishComponent;
 import org.example.components.PlayerRPGComponent;
 import org.example.events.StartFishingEvent;
 import org.example.events.StopFishingEvent;
+import org.example.utils.FishingContext;
 import org.joml.Vector3d;
 
 import java.util.Random;
@@ -78,18 +79,22 @@ public class BobberPhysicsSystem extends EntityTickingSystem<EntityStore> {
 
 
         long chunkIndex = ChunkUtil.indexChunkFromBlock(position.x,position.z);
-        WorldChunk chunk = world.getChunk(chunkIndex);
+        var chunkStore = world.getChunkStore();
+        var chunkRef = chunkStore.getChunkReference(chunkIndex);
 
-        if (chunk != null) {
-            // 2. Get local coordinates inside the chunk (0-31)
-            int localX = (int) position.x & ChunkUtil.SIZE_MASK;
-            int localZ = (int) position.z & ChunkUtil.SIZE_MASK;
+        if (chunkRef != null && chunkRef.isValid()) {
+            var heightMapColumn = chunkStore.getStore().getComponent(chunkRef, HeightmapColumn.getComponentType());
+            if (heightMapColumn != null) {
+                // 2. Get local coordinates inside the chunk (0-31)
+                int localX = (int) position.x & ChunkUtil.SIZE_MASK;
+                int localZ = (int) position.z & ChunkUtil.SIZE_MASK;
 
-            // 3. Query the chunk's heightmap to get the sea-floor Y level
-            short floorY = chunk.getHeight(localX, localZ);
+                // 3. Query the chunk's heightmap to get the sea-floor Y level
+                short floorY = (short) heightMapColumn.getHeight(localX, localZ);
 
-            // 4. Calculate depth relative to the bobber
-            double depth = position.y - floorY;
+                // 4. Calculate depth relative to the bobber
+                double depth = position.y - floorY;
+            }
         }
 
 
@@ -101,7 +106,7 @@ public class BobberPhysicsSystem extends EntityTickingSystem<EntityStore> {
             StopFishingEvent.dispatch(playerRef);
         }
 
-        int fluidId = world.getFluidId((int)position.x, (int)Math.floor(position.y), (int)position.z);
+        int fluidId = FishingContext.getFluidId(world, position);
 
         boolean inWater = (fluidId == 7||fluidId == 9||fluidId == 12 || fluidId == 2);
 

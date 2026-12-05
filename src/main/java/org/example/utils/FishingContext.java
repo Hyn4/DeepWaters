@@ -3,12 +3,15 @@ package org.example.utils;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
-import com.hypixel.hytale.protocol.Position;
+import com.hypixel.hytale.math.util.MathUtil;
+import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.chunk.heightmap.HeightmapColumn;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import org.joml.Vector3d;
-import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.WorldMapTracker;
-import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 public record FishingContext(
@@ -17,24 +20,44 @@ public record FishingContext(
         double yPos,
         int waterDepth
 ) {
+    public static int getFluidId(World world, Vector3d position) {
+        int blockX = MathUtil.floor(position.x);
+        int blockY = MathUtil.floor(position.y);
+        int blockZ = MathUtil.floor(position.z);
+        var chunkStore = world.getChunkStore();
+        var sectionRef = chunkStore.getChunkSectionReferenceAtBlock(blockX, blockY, blockZ);
+        if (sectionRef == null || !sectionRef.isValid()) {
+            return Fluid.EMPTY_ID;
+        }
+        var fluidSection = chunkStore.getStore().getComponent(sectionRef, FluidSection.getComponentType());
+        return fluidSection != null ? fluidSection.getFluidId(blockX, blockY, blockZ) : Fluid.EMPTY_ID;
+    }
+
     public static FishingContext getContext(Vector3d position, Store<EntityStore> store, Ref<EntityStore> player){
-        var worldMapTracker = store.getComponent(player, Player.getComponentType()).getWorldMapTracker();
+        var worldMapTracker = store.getComponent(player, PlayerRef.getComponentType()).getWorldMapTracker();
+        var world = store.getExternalData().getWorld();
+        var chunkStore = world.getChunkStore();
         WorldMapTracker.ZoneDiscoveryInfo currentZone = worldMapTracker.getCurrentZone();
-        String regionName = currentZone.regionName();
-        ZoneInfo zoneInfo = EnvironmentParser.parse(regionName);
+        ZoneInfo zoneInfo = currentZone != null
+                ? EnvironmentParser.parse(currentZone.regionName())
+                : new ZoneInfo(0, 1);
         long chunkIndex = ChunkUtil.indexChunkFromBlock(position.x, position.z);
-        WorldChunk chunk = store.getExternalData().getWorld().getChunk(chunkIndex);
+        var chunkRef = chunkStore.getChunkReference(chunkIndex);
         WorldTimeResource timeResource = store.getResource(WorldTimeResource.getResourceType());
         int currentHour = timeResource.getCurrentHour();
         int depth;
-        if (chunk != null) {
+        if (chunkRef != null && chunkRef.isValid()) {
+            var heightMapColumn = chunkStore.getStore().getComponent(chunkRef, HeightmapColumn.getComponentType());
+            if (heightMapColumn == null) {
+                return FishingContext.defaultContext();
+            }
             // 2. Get local coordinates inside the chunk (0-31)
             int localX = (int) position.x & ChunkUtil.SIZE_MASK;
             int localZ = (int) position.z & ChunkUtil.SIZE_MASK;
 
 
             // 3. Query the chunk's heightmap to get the sea-floor Y level
-            short floorY = chunk.getHeight(localX, localZ);
+            short floorY = (short) heightMapColumn.getHeight(localX, localZ);
 
 
             // 4. Calculate depth relative to the bobber

@@ -42,3 +42,16 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Hytale DevServer Runtime ###
+devserver/logs/
+devserver/telemetry/
+devserver/mods/
+devserver/auth.enc
+devserver/bans.json
+devserver/permissions.json
+devserver/**/*.bak
+devserver/universe/players/
+devserver/universe/resources/
+devserver/universe/worlds/*/chunks/
+devserver/universe/worlds/*/resources/
