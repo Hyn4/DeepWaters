@@ -1,16 +1,18 @@
+$C = "../Common.ui";
+
 Group {
-    LayoutMode: Left;
-    Anchor: (Top: 20, Height: 60);
+    Anchor: (Left: 20, Top: 20, Width: 270, Height: 300);
+
+    $C.@CircularProgressBar #LineProgress {
+            @Size = 220;
+            @Anchor = (Left: 15, Top: 45);
+            Value: 1.0;
+            Background: #1a2030(0.0);
+            Color: #e0e0e0;
+    }
 
     Group #TensionPanel {
-        Background: #000000(0.2);
-        Anchor: (Left: 20, Top: 20, Width: 400, Height: 400);
+        Anchor: (Left: 20, Top: 20, Width: 250, Height: 280);
         Padding: (Horizontal: 20, Vertical: 10);
-        LayoutMode: Left;
-
-        Label #TensionLabel {
-            Style: (FontSize: 32, Alignment: Center);
-            Text: "Tension";
-        }
     }
 }

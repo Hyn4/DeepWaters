@@ -63,7 +63,6 @@
   "IsCompassUpdating": true,
   "IsSavingPlayers": true,
   "IsSavingChunks": true,
-  "SaveNewChunks": true,
   "IsUnloadingChunks": true,
   "IsObjectiveMarkersEnabled": true,
   "DeleteOnUniverseStart": false,

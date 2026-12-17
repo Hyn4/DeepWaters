@@ -55,3 +55,6 @@ devserver/universe/players/
 devserver/universe/resources/
 devserver/universe/worlds/*/chunks/
 devserver/universe/worlds/*/resources/
+
+### Agents ###
+.agents

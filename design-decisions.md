@@ -1,0 +1,51 @@
+# Decisões de Arquitetura e Design (ADRs)
+
+Este arquivo registra as decisões de arquitetura e design tomadas durante o desenvolvimento do **RPGmod**.
+
+## Formato para Novas Decisões
+
+```markdown
+## [ADR-XXXX] Título curto da decisão
+- **Data:** YYYY-MM-DD
+- **Status:** Proposta | Aceita | Substituída
+- **Contexto:** Qual problema ou necessidade motivou a decisão.
+- **Decisão:** O que foi decidido fazer e como se encaixa na arquitetura do mod.
+- **Classes / Arquivos afetados:** Lista de arquivos ou pacotes relacionados.
+- **Consequências:** Impactos positivos, trade-offs ou restrições decorrentes.
+```
+
+---
+
+## Registro de Decisões
+
+## [ADR-0001] Identidade do Mod: Combate em Cabo de Guerra e Leitura Sensorial
+- **Data:** 2026-12-16
+- **Status:** Aceita
+- **Contexto:** O mod foi iniciado de forma improvisada e precisava de um foco claro para evitar crescer para direções conflitantes (colecionismo ou pesca casual).
+- **Decisão:** O mod terá foco central na mecânica de minigame como uma batalha real (cabo de guerra) contra o peixe, dando vantagem a reflexos rápidos e leitura de padrões de movimento e dicas sensoriais antes da captura. Fica explicitamente fora do escopo ser um mod de coleção, pesca *"cozy"* ou mega RPG.
+- **Classes / Arquivos afetados:** `.agents/one-page-design.md`, sistema de pesca (`FishingSystem`, `FishComponent`, `FishingUI`, áudio/partículas/câmera).
+- **Consequências:** Toda nova feature deve ser avaliada pelo impacto direto na tensão, leitura sensorial e profundidade do minigame.
+
+## [ADR-0002] Progressão por Zonas do Hytale (Estilo River Monsters)
+- **Data:** 2026-12-16
+- **Status:** Aceita
+- **Contexto:** Sem foco em completar coleção de peixes, o jogador precisa de um objetivo claro e motivação contínua para pescar.
+- **Decisão:** A progressão seguirá as zonas do Hytale rumo ao Peixe Boss de cada zona: peixes normais terão utilidade prática (comidas/buffs e/ou crafting de melhorias para vara, anzol, linha e boia) e uma chance aleatória de conter garrafinhas com pedaços de mapa; ao completar o mapa em uma mesa customizada, o jogador encontra um prefab de arena (lago/rio) onde poderá enfrentar o Boss usando uma isca específica, obtendo recompensas que impulsionam tanto a pesca quanto a progressão no Hytale.
+- **Classes / Arquivos afetados:** `FishingContext`, `ZoneInfo`, `FishType` (a evoluir para suportar progressão por zona, drops/garrafinhas, equipamentos e bosses).
+- **Consequências:** Cria um loop de curto, médio e longo prazo sem depender de colecionismo. Detalhes como a descoberta da isca do Boss e a receita exata dos upgrades permanecem em aberto para definição posterior.
+
+## [ADR-0003] Desativação do Sistema de RPG / XP
+- **Data:** 2026-12-16
+- **Status:** Proposta (aguardando execução no código)
+- **Contexto:** O sistema de XP, níveis e stats (`PlayerRPGComponent`, `XPTable`, eventos de XP) foi criado no início do projeto para aprendizado de ECS, mas não se encaixa no escopo definido (ADR-0001) nem no anti-escopo contra mega RPG.
+- **Decisão:** Desativar/remover a progressão por XP/nível e atributos de RPG, concentrando a progressão do jogador em equipamento (vara, anzol, linha, boia), conhecimento dos padrões dos peixes e preparação de iscas.
+- **Classes / Arquivos afetados:** `PlayerRPGComponent`, `XPTable`, `XPGainSystem`, `GiveXPEvent`/`GiveXPHandler`, `RemoveXPEvent`/`RemoveXPHandler`, `LevelUpEvent`/`LevelUpHandler`, `RPGXpCommand`, `RPGStatCommand`, `CatchFishHandler` (que hoje dispara `GiveXPEvent`).
+- **Consequências:** Será necessário verificar o que dentro de `PlayerRPGComponent` pertence na verdade ao estado de pesca (ex.: `bobberId`, `fishBiting`) para manter/mover para `FishermanComponent` antes de remover a parte de RPG.
+
+## [ADR-0004] Peixes Especiais em Instâncias de Mundos (Portais e Goblin Breach)
+- **Data:** 2026-12-16
+- **Status:** Aceita
+- **Contexto:** O Hytale possui instâncias de mundos acessíveis por cristais/portais e a *Goblin Breach*, que muitas vezes acabam não sendo exploradas durante a campanha principal.
+- **Decisão:** Incluir peixes especiais com recompensas exclusivas nessas instâncias de mundos (portais e *Goblin Breach*) para incentivar a exploração desses conteúdos e criar uma quebra de ritmo na progressão linear por zonas.
+- **Classes / Arquivos afetados:** `.agents/one-page-design.md`, `FishingContext`, `ZoneInfo`, `EnvironmentParser`, `FishType`.
+- **Consequências:** A detecção de contexto/pool de peixes precisará diferenciar não apenas zonas do mundo principal, mas também instâncias/mundos de portais e *Goblin Breach*.

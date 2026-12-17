@@ -19,6 +19,5 @@ public class FishingUI extends CustomUIHud {
     @Override
     protected void build(@NonNullDecl UICommandBuilder uiCommandBuilder) {
         uiCommandBuilder.append("Hud/FishingHUD.ui");
-        uiCommandBuilder.set("#TensionLabel.TextSpans", Message.raw("NewText"));
     }
 }

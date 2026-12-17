@@ -109,6 +109,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private Behavior behavior;
     private final float maxTension = 0.99f;
     private double distanceToPlayer;
+    private double lineLenght = 15f;
     Vector3d playerPos;
     Vector3d bobberPos;
     private float targetAngleLerp;
@@ -192,10 +193,11 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
     private void MANAGE_HUD() {
         if(playerRPGComponent.isFishing()) {
+            float lineProgress = Math.clamp(1.0f - (float)(distanceToPlayer / lineLenght),0.0f,1.0f);
             uiCommandBuilder = new UICommandBuilder();
-            uiCommandBuilder.append("Hud/FishingHUD.ui");
-            uiCommandBuilder.set("#TensionLabel.TextSpans", Message.raw("Tension: %.2f".formatted(tension)));
-            if (customHud != null) customHud.update(true, uiCommandBuilder);
+            uiCommandBuilder.set("#LineProgress.Value", lineProgress);
+            playerRef.sendMessage(Message.raw("line progress: %f".formatted(lineProgress)));
+            if (customHud != null) customHud.update(false, uiCommandBuilder);
         }
     }
 
@@ -239,7 +241,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         distanceXZ = new Vector3d(initalPlayerPosition.x, 0, initalPlayerPosition.z).distance(new Vector3d(bobberPos.x, 0, bobberPos.z));
         distanceToPlayer = new Vector3d(playerPos.x, 0, playerPos.z).distance(new Vector3d(bobberPos.x, 0, bobberPos.z));
 
-        if(distanceXZ > 15) STOP_FISHING();
+        if(distanceXZ > lineLenght) STOP_FISHING();
     }
 
     private void CHECK_IF_STILL_IN_WATER(Vector3d bobberPos) {
@@ -307,7 +309,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
            // playerRef.sendMessage(Message.raw("INNER"));
         }
         tension = lerp(tension, targetTension, dt * LERP_MODIFIER * 4f);
-        playerRef.sendMessage(Message.raw("ESCAPE CHANCE: %f".formatted(CALCULATE_ESCAPE_CHANCE())));
+        //playerRef.sendMessage(Message.raw("ESCAPE CHANCE: %f".formatted(CALCULATE_ESCAPE_CHANCE())));
     }
 
     private void THRASH(@NonNullDecl Store<EntityStore> store, @NonNullDecl CommandBuffer<EntityStore> commandBuffer) {
