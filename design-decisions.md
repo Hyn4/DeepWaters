@@ -57,3 +57,14 @@ Este arquivo registra as decisões de arquitetura e design tomadas durante o des
 - **Decisão:** Utilizar a distância do arremesso da boia (controlada pelo preenchimento da barra de carga do arremesso via `ChargingInteraction` e medida a partir da posição salva do jogador ao iniciar a pesca, com movimento restrito durante a pesca) para determinar a faixa de peixes disponíveis: perto do jogador aparecem peixes menores e mais fáceis; mais longe podem aparecer peixes maiores e mais difíceis. A progressão será limitada fisicamente pelo comprimento máximo da linha no carretel e pela distância máxima de arremesso da vara.
 - **Classes / Arquivos afetados:** `one-page-design.md`, interações de arremesso (`ChargingInteraction` / `StartFishingHandler`), `FishingContext`, `FishType`, `FishingSystem`, equipamentos de vara e linha.
 - **Consequências:** Dá controle direto de risco/recompensa ao jogador no momento do arremesso e conecta naturalmente upgrades de vara (alcance) e linha (comprimento/margem de luta) à progressão de dificuldade.
+
+## [ADR-0006] Curva de Dificuldade em Ritmo (Compasso e Padrões)
+- **Data:** 2026-12-18
+- **Status:** Aceita
+- **Contexto:** O minigame base atual estava frenético demais (trocas de comportamento sem aviso e variação brusca de tensão), dificultando o aprendizado inicial. Além disso, escalar a dificuldade apenas aumentando atributos brutos não acompanha bem o aumento de margem de erro trazido por equipamentos melhores.
+- **Decisão:** Estruturar o duelo de pesca com sensação próxima a um **jogo de ritmo**, baseado no compasso **Aviso (Telegraph) → Ação (Defesa/Controle) → Respiro (Janela de Recolhimento)**. A dificuldade escalará em tempo de aviso, ritmo e complexidade de padrões comportamentais (e não apenas em números):
+  - **Início (peixes iniciais / arremessos curtos):** ritmo mais cadenciado, variação de tensão mais suave e peixes focados em uma mecânica por vez para introduzir o sistema com margem de aprendizado.
+  - **Meio e Late Game / Bosses:** avisos mais curtos, combinação de comportamentos e padrões únicos reconhecíveis antes da captura.
+  - **Equipamento vs. Habilidade:** upgrades de vara, linha, anzol e boia ampliam limites físicos e margem de erro, enquanto dominar o ritmo e os padrões continua sendo o fator decisivo.
+- **Classes / Arquivos afetados:** `FishingSystem`, `FishComponent`, `FishType`, `FishingUI`, `backlog.md`.
+- **Consequências:** Exige telegrafia audiovisual clara antes de trocas de comportamento, feedback visual distinto para cada estado do peixe (`PULLING` vs. `THRASHING` vs. cansado) e suavização na resposta do ponteiro de tensão.
