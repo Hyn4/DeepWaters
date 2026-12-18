@@ -9,6 +9,7 @@ Um mod de pesca para Hytale focado em **combate tático em cabo de guerra** no e
 1. **Batalha, não passatempo:** A pesca é um cabo de guerra tenso e reativo; o peixe tem comportamento próprio e luta pela vida.
 2. **Leitura antes da captura:** O jogador deve conseguir identificar o peixe (inclusive espécies inéditas) pelo padrão de movimento e dicas sensoriais **antes** de ele sair da água.
 3. **Conhecimento e Equipamento acima de Stats:** A vantagem vem do reflexo, do aprendizado do comportamento dos peixes e de melhorias físicas (vara, anzol, linha, boia), não de uma árvore de RPG.
+4. **Risco e Dificuldade na Distância do Arremesso:** A força do arremesso (barra de carga) define quão longe a boia cai — perto aparecem peixes menores e mais fáceis; longe aparecem peixes maiores e mais difíceis. A progressão é guiada pelo alcance da **vara** e pelo tamanho da **linha**.
 
 ---
 

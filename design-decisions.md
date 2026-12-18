@@ -49,3 +49,11 @@ Este arquivo registra as decisões de arquitetura e design tomadas durante o des
 - **Decisão:** Incluir peixes especiais com recompensas exclusivas nessas instâncias de mundos (portais e *Goblin Breach*) para incentivar a exploração desses conteúdos e criar uma quebra de ritmo na progressão linear por zonas.
 - **Classes / Arquivos afetados:** `.agents/one-page-design.md`, `FishingContext`, `ZoneInfo`, `EnvironmentParser`, `FishType`.
 - **Consequências:** A detecção de contexto/pool de peixes precisará diferenciar não apenas zonas do mundo principal, mas também instâncias/mundos de portais e *Goblin Breach*.
+
+## [ADR-0005] Distância de Arremesso como Guia de Dificuldade e Progressão
+- **Data:** 2026-12-18
+- **Status:** Aceita
+- **Contexto:** Como a condição de vitória do minigame é trazer o peixe para perto do jogador, a distância entre o jogador e a boia já influencia diretamente a duração e dificuldade da luta. Além disso, o jogador precisa de agência para escolher o nível de desafio sem depender apenas de RNG ou atributos de RPG.
+- **Decisão:** Utilizar a distância do arremesso da boia (controlada pelo preenchimento da barra de carga do arremesso via `ChargingInteraction` e medida a partir da posição salva do jogador ao iniciar a pesca, com movimento restrito durante a pesca) para determinar a faixa de peixes disponíveis: perto do jogador aparecem peixes menores e mais fáceis; mais longe podem aparecer peixes maiores e mais difíceis. A progressão será limitada fisicamente pelo comprimento máximo da linha no carretel e pela distância máxima de arremesso da vara.
+- **Classes / Arquivos afetados:** `one-page-design.md`, interações de arremesso (`ChargingInteraction` / `StartFishingHandler`), `FishingContext`, `FishType`, `FishingSystem`, equipamentos de vara e linha.
+- **Consequências:** Dá controle direto de risco/recompensa ao jogador no momento do arremesso e conecta naturalmente upgrades de vara (alcance) e linha (comprimento/margem de luta) à progressão de dificuldade.

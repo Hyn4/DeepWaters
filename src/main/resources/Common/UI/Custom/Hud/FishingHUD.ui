@@ -1,18 +1,45 @@
 $C = "../Common.ui";
 
 Group {
-    Anchor: (Left: 20, Top: 20, Width: 270, Height: 300);
+    Anchor: (Left: 20, Top: 700, Width: 300, Height: 300);
 
     $C.@CircularProgressBar #LineProgress {
-            @Size = 220;
-            @Anchor = (Left: 15, Top: 45);
+            @Size = 300;
+            @Anchor = (Left: 0, Top: 0);
             Value: 1.0;
             Background: #1a2030(0.0);
             Color: #e0e0e0;
     }
 
     Group #TensionPanel {
-        Anchor: (Left: 20, Top: 20, Width: 250, Height: 280);
-        Padding: (Horizontal: 20, Vertical: 10);
+        Background: "Fishing/ui-base.png";
+        Anchor: (Left: 55, Top: 55, Width: 190, Height: 164);
+    }
+
+    Group #TensionMarker {
+        Background: #ffffff;
+        Anchor: (Left: 142, Top: 55, Width: 16, Height: 16);
+    }
+
+    Group #HandleIdle {
+        Background: "Fishing/manivela_parada.png";
+        Anchor: (Left: -5,Top: -4,Width: 300, Height: 300);
+        Visible: true;
+    }
+
+    Sprite #HandleReelIn {
+        Anchor: (Left: 0,Top: 0,Width: 300, Height: 300);
+        TexturePath: "Fishing/manivela_horario.png";
+        Frame: (Width: 300, Height: 300, PerRow: 6, Count: 24);
+        FramesPerSecond: 24;
+        Visible: false;
+    }
+
+    Sprite #HandleReelOut {
+        Anchor: (Left: 0,Top: 0,Width: 300, Height: 300);
+        TexturePath: "Fishing/manivela_antihorario.png";
+        Frame: (Width: 300, Height: 300, PerRow: 6, Count: 24);
+        FramesPerSecond: 24;
+        Visible: false;
     }
 }

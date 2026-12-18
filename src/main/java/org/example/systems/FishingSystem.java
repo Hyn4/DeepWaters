@@ -11,6 +11,8 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.ui.Anchor;
+import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
@@ -77,6 +79,12 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
     double distanceXZ;
 
+    //variaveis da interface
+    int markerSize = 16;
+    int centerX = 150;
+    int centerY = 150;
+    int radius = 87;
+
     private boolean inWater;
     private float maxFishHorizontalSpeed;
     private float maxFishVerticalSpeed;
@@ -118,7 +126,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private Player playerObj;
     private CustomUIHud customHud;
     UICommandBuilder uiCommandBuilder;
-    private HeadRotation playerHeadRotation;
+    private int lastReelState = 0;
 
     @Override
     public void tick(float dt, int index, @NonNullDecl ArchetypeChunk<EntityStore> archetypeChunk,
@@ -167,27 +175,10 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
         FISH_STRUGGLE(store,commandBuffer);
 
-        HANDLE_FISHING_LINE(commandBuffer);
-
         /*TODO maybe I can convey what the fish is doing by showing text above the bobber like a comic book
         (huf puf - tired, *Struggle* - when thrasing, hooked! - when stabilizing stamina back to 0, and also for the differnt behaviors,
         could give it some more character, maybe a comic book style could be a trope for the mod)*/
 
-    }
-
-    private void HANDLE_FISHING_LINE(CommandBuffer<EntityStore> commandBuffer){
-        var playerHeadDirection = playerHeadRotation.getDirection();
-        var rodTipPos = new Vector3d(playerPos).add(0.0, 1.5, 0.0).add(new Vector3d(playerHeadDirection).mul(1.0));;
-        var lineVector = new Vector3d(bobberPos).sub(rodTipPos);
-        double lineLength = lineVector.length();
-        var direction = new Vector3d(lineVector).normalize();
-        double spacing = 0.02;
-
-        for (double dist = 0.0; dist < lineLength; dist += spacing) {
-            Vector3d particlePos = new Vector3d(direction).mul(dist).add(rodTipPos);
-            // Spawn a flat, stationary white particle
-            ParticleUtil.spawnParticleEffect("Water_Sprint2", particlePos, 0f, 0f, 0f, 0.01f, 0.2f, commandBuffer);
-        }
     }
 
 
@@ -196,9 +187,53 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
             float lineProgress = Math.clamp(1.0f - (float)(distanceToPlayer / lineLenght),0.0f,1.0f);
             uiCommandBuilder = new UICommandBuilder();
             uiCommandBuilder.set("#LineProgress.Value", lineProgress);
-            playerRef.sendMessage(Message.raw("line progress: %f".formatted(lineProgress)));
+            //playerRef.sendMessage(Message.raw("line progress: %f".formatted(lineProgress)));
+            
+            Anchor markerAnchor = getMarkerAnchor();
+
+            uiCommandBuilder.setObject("#TensionMarker.Anchor", markerAnchor);
+
+            if(fishComponent.distanceVelocity > 0.003 ){
+                if(lastReelState != 1) {
+                    uiCommandBuilder.set("#HandleReelIn.Visible", false);
+                    uiCommandBuilder.set("#HandleIdle.Visible", false);
+                    uiCommandBuilder.set("#HandleReelOut.Visible", true);
+                    lastReelState = 1;
+                }
+            }else if (fishComponent.distanceVelocity < -0.01 ){
+                if(lastReelState != -1) {
+                    uiCommandBuilder.set("#HandleReelIn.Visible", true);
+                    uiCommandBuilder.set("#HandleIdle.Visible", false);
+                    uiCommandBuilder.set("#HandleReelOut.Visible", false);
+                    lastReelState = -1;
+                }
+            }else{
+                if(lastReelState != 0) {
+                    uiCommandBuilder.set("#HandleReelIn.Visible", false);
+                    uiCommandBuilder.set("#HandleIdle.Visible", true);
+                    uiCommandBuilder.set("#HandleReelOut.Visible", false);
+                    lastReelState = 0;
+                }
+            }
+
             if (customHud != null) customHud.update(false, uiCommandBuilder);
         }
+    }
+
+    @NonNullDecl
+    private Anchor getMarkerAnchor() {
+        var markerAngle = Math.toRadians(-225.0 + Math.clamp(tension/maxTension, 0.0f,1.0f) * 270.0);
+        playerRef.sendMessage(Message.raw("angle: %f".formatted(markerAngle)));
+        int left = (int) Math.round(centerX + radius * Math.cos(markerAngle) - markerSize / 2.0);
+        int top  = (int) Math.round(centerY + radius * Math.sin(markerAngle) - markerSize / 2.0);
+
+        Anchor markerAnchor = new Anchor();
+
+        markerAnchor.setLeft(Value.of(left));
+        markerAnchor.setTop(Value.of(top));
+        markerAnchor.setWidth(Value.of(markerSize));
+        markerAnchor.setHeight(Value.of(markerSize));
+        return markerAnchor;
     }
 
     private void FISH_STRUGGLE(Store<EntityStore> store, CommandBuffer<EntityStore> commandBuffer){
@@ -514,7 +549,6 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.playerTransform = store.getComponent(player, TransformComponent.getComponentType());
         this.fishermanComponent = store.getComponent(player, FishermanComponent.getComponentType());
         this.playerRPGComponent = store.getComponent(player, PlayerRPGComponent.getComponentType());
-        this.playerHeadRotation = store.getComponent(player, HeadRotation.getComponentType());
 
         this.fishBaseStrength = fishComponent.type.strength;
         this.fishTotalStrength = fishBaseStrength;
@@ -522,6 +556,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.rodMaxTension = fishermanComponent.getMaxTension();
         this.fishStrengthRatio = Behavior.BALANCED.strengthRatio;
         this.customHud = playerObj.getHudManager().getCustomHud("FishingHudKey");
+        this.lastReelState = 0;
 
 
         this.thrashingCD = 1.5f - (fishComponent.type.speed / 100);

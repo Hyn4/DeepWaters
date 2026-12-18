@@ -1,5 +1,8 @@
 package org.example.interactions;
 
+import com.hypixel.hytale.builtin.beam.AttachedBeam;
+import com.hypixel.hytale.builtin.beam.BeamComponent;
+import com.hypixel.hytale.builtin.beam.asset.Beam;
 import com.hypixel.hytale.component.*;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
@@ -29,6 +32,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
+import org.joml.Vector3f;
 
 import java.util.UUID;
 
@@ -80,7 +84,13 @@ public class MyCustomInteraction extends SimpleInstantInteraction {
             if (playerTransformComponent == null || playerTransform == null || bobbleSpawnPos == null || playerLookDir == null || playerHead == null)
                 return;
 
+            //criar linha
+            var beamIndex = Beam.getAssetMap().getIndex("Rope");
+            AttachedBeam beam = AttachedBeam.toEntity(beamIndex,0.07f,null,new Vector3f(0, 0.3f, 0),playerRef,"R-Attachment", new Vector3f(0, 1, 0));
+
             Holder<EntityStore> bobberHolder = EntityStore.REGISTRY.newHolder();
+
+            bobberHolder.addComponent(BeamComponent.getComponentType(),new BeamComponent(beam));
 
 
             //bobberHolder.addComponent(HeadRotation.getComponentType(), new HeadRotation());
