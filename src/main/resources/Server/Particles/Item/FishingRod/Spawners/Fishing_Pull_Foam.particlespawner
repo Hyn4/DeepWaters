@@ -1,0 +1,138 @@
+{
+  "RenderMode": "BlendAdd",
+  "Shape": "Cube",
+  "EmitOffset": {
+    "X": {
+      "Min": -0.08,
+      "Max": 0.08
+    },
+    "Y": {
+      "Min": 0.0,
+      "Max": 0.06
+    },
+    "Z": {
+      "Min": -0.05,
+      "Max": 0.05
+    }
+  },
+  "ParticleRotationInfluence": "BillboardVelocity",
+  "VelocityStretchMultiplier": 4,
+  "LinearFiltering": true,
+  "LightInfluence": 0.5,
+  "ParticleRotateWithSpawner": true,
+  "TrailSpawnerPositionMultiplier": 0.0,
+  "TrailSpawnerRotationMultiplier": 0.0,
+  "UseEmitDirection": false,
+  "SpawnBurst": true,
+  "TotalParticles": {
+    "Min": 4,
+    "Max": 6
+  },
+  "MaxConcurrentParticles": 12,
+  "ParticleLifeSpan": {
+    "Min": 0.25,
+    "Max": 0.42
+  },
+  "SpawnRate": {
+    "Min": 60,
+    "Max": 80
+  },
+  "InitialVelocity": {
+    "Speed": {
+      "Min": 6.5,
+      "Max": 11.5
+    },
+    "Yaw": {
+      "Min": -26,
+      "Max": 26
+    },
+    "Pitch": {
+      "Min": 6,
+      "Max": 28
+    }
+  },
+  "Attractors": [
+    {
+      "LinearAcceleration": {
+        "X": 0,
+        "Y": -18.0,
+        "Z": 0
+      },
+      "DampingMultiplier": {
+        "X": 0.9,
+        "Y": 0.94,
+        "Z": 0.9
+      }
+    }
+  ],
+  "Particle": {
+    "Texture": "Particles/Textures/Splash/WaterBeam.png",
+    "FrameSize": {
+      "Width": 64,
+      "Height": 64
+    },
+    "ScaleRatioConstraint": "None",
+    "UVOption": "RandomFlipU",
+    "Animation": {
+      "0": {
+        "Opacity": 0.9,
+        "Color": "#e8fbff",
+        "Scale": {
+          "X": {
+            "Min": 0.7,
+            "Max": 0.9
+          },
+          "Y": {
+            "Min": 0.8,
+            "Max": 1.1
+          }
+        }
+      },
+      "45": {
+        "Opacity": 0.75,
+        "Color": "#8ce6ff",
+        "Scale": {
+          "X": {
+            "Min": 1.2,
+            "Max": 1.5
+          },
+          "Y": {
+            "Min": 1.4,
+            "Max": 1.8
+          }
+        }
+      },
+      "100": {
+        "Opacity": 0.0,
+        "Color": "#54c2ff",
+        "Scale": {
+          "X": {
+            "Min": 1.5,
+            "Max": 1.9
+          },
+          "Y": {
+            "Min": 0.6,
+            "Max": 0.9
+          }
+        }
+      }
+    },
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 0.12,
+          "Max": 0.2
+        },
+        "Y": {
+          "Min": 0.35,
+          "Max": 0.6
+        }
+      },
+      "Opacity": 0.9,
+      "FrameIndex": {
+        "Min": 0,
+        "Max": 0
+      }
+    }
+  }
+}

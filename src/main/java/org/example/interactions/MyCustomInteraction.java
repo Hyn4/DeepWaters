@@ -15,8 +15,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.modules.physics.component.PhysicsValues;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import org.example.components.BobberPhysicsComponent;
-import org.example.components.FishermanComponent;
-import org.example.components.PlayerRPGComponent;
+import org.example.components.AnglerComponent;
 import org.example.events.CatchFishEvent;
 import org.example.events.StartMinigameEvent;
 import org.example.events.StopFishingEvent;
@@ -56,17 +55,16 @@ public class MyCustomInteraction extends SimpleInstantInteraction {
         ItemStack heldItem = interactionContext.getHeldItem();
         PlayerRef ref = commandBuffer.getComponent(playerRef, PlayerRef.getComponentType());
         Player player = commandBuffer.getComponent(playerRef, Player.getComponentType());
-        PlayerRPGComponent rpgComponent = commandBuffer.getComponent(playerRef, PlayerRPGComponent.getComponentType());
+        AnglerComponent anglerComponent = commandBuffer.getComponent(playerRef, AnglerComponent.getComponentType());
         EntityStore entityStore = commandBuffer.getStore().getExternalData().getWorld().getEntityStore();
         UUID playerUuid = commandBuffer.getComponent(playerRef, UUIDComponent.getComponentType()).getUuid();
         if(playerUuid == null){
-            ref.sendMessage(Message.raw("Player sem UUID"));
             return;
         }
 
-        if(commandBuffer == null || playerRef==null || heldItem==null || ref==null || player==null || rpgComponent == null) return;
+        if(commandBuffer == null || playerRef==null || heldItem==null || ref==null || player==null || anglerComponent == null) return;
 
-        if(rpgComponent.getBobberId() == null) {
+        if(anglerComponent.getBobberId() == null) {
             TransformComponent playerTransformComponent = playerRef.getStore().getComponent(playerRef, TransformComponent.getComponentType());
             Transform playerTransform = TargetUtil.getLook(playerRef, commandBuffer);
             Vector3d bobbleSpawnPos = new Vector3d(playerTransformComponent.getPosition());
@@ -119,20 +117,17 @@ public class MyCustomInteraction extends SimpleInstantInteraction {
 
             bobberHolder.addComponent(UUIDComponent.getComponentType(), new UUIDComponent(bobberId));
 
-            rpgComponent.setBobberId(bobberId);
+            anglerComponent.setBobberId(bobberId);
 
             commandBuffer.getExternalData().getWorld().execute(() -> {
                 commandBuffer.addEntity(bobberHolder, AddReason.SPAWN);
             });
 
-            //ref.sendMessage(Message.raw("Checkpoint 6"));
         }else{
 
-            if(rpgComponent.isFishBiting()){
-                //ref.sendMessage(Message.raw("FISGADA!"));
+            if(anglerComponent.isFishBiting()){
                 StartMinigameEvent.dispatch(playerRef, commandBuffer);
             }else {
-                //ref.sendMessage(Message.raw("Removing bobber"));
                 StopFishingEvent.dispatch(playerRef);
             }
         }

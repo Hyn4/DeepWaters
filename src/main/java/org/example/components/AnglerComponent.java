@@ -5,24 +5,25 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 
+import java.util.UUID;
 
-public class FishermanComponent implements Component<EntityStore> {
-    private static ComponentType<EntityStore, FishermanComponent> TYPE;
 
-    public static void setComponentType(ComponentType<EntityStore, FishermanComponent> type) {TYPE = type;}
+public class AnglerComponent implements Component<EntityStore> {
+    private static ComponentType<EntityStore, AnglerComponent> TYPE;
 
-    public static ComponentType<EntityStore, FishermanComponent> getComponentType(){ return TYPE;}
+    public static void setComponentType(ComponentType<EntityStore, AnglerComponent> type) {TYPE = type;}
+
+    public static ComponentType<EntityStore, AnglerComponent> getComponentType(){ return TYPE;}
 
     @NullableDecl
     @Override
     public Component<EntityStore> clone(){
-        return new FishermanComponent();
+        return new AnglerComponent();
     }
 
-    public FishermanComponent(){
+    public AnglerComponent(){
 
         this.uiCommandBuilder = new UICommandBuilder();
 
@@ -32,9 +33,15 @@ public class FishermanComponent implements Component<EntityStore> {
         maxTensionAudio = SoundEvent.getAssetMap().getIndex(MAX_TENSION_SFX);
     }
 
-    public FishermanComponent(float stamina, float staminaRegen) {
+    public AnglerComponent(float stamina, float staminaRegen) {
         this.uiCommandBuilder = new UICommandBuilder();
     }
+
+    private boolean fishBiting = false;
+
+    private boolean isFishing = false;
+
+    private UUID bobberId;
 
     public double getSide() {
         return side;
@@ -95,6 +102,36 @@ public class FishermanComponent implements Component<EntityStore> {
 
     public int getLineBreakAduio() {
         return lineBreakAduio;
+    }
+
+    public boolean isFishing() {
+        return isFishing;
+    }
+
+    public void setFishing(boolean fishing) {
+        isFishing = fishing;
+    }
+
+    public boolean isFishBiting() {
+        return fishBiting;
+    }
+
+    public void setFishBiting(boolean fishBiting) {
+        this.fishBiting = fishBiting;
+    }
+
+    public UUID getBobberId() {
+        return bobberId;
+    }
+
+    public void setBobberId(UUID bobberRef) {
+        this.bobberId = bobberRef;
+    }
+
+    public static float getDefaultStrenght(){return 5f;}
+
+    public float getAnglerStrenght() {
+        return 8f;
     }
 
     private int reelInAudio;

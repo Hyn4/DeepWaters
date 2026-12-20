@@ -14,10 +14,8 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.npc.util.InventoryHelper;
 import org.example.components.BobberPhysicsComponent;
 import org.example.components.FishComponent;
-import org.example.components.FishermanComponent;
-import org.example.components.PlayerRPGComponent;
+import org.example.components.AnglerComponent;
 import org.example.events.CatchFishEvent;
-import org.example.events.GiveXPEvent;
 import org.example.events.StartMinigameEvent;
 import org.example.events.StopFishingEvent;
 import org.example.utils.FishType;
@@ -37,12 +35,11 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
         var commandBuffer = event.commandBuffer();
         var playerPos = store.getComponent(event.player(), TransformComponent.getComponentType()).getPosition();
 
-        var rpgComponent = store.getComponent(event.player(), PlayerRPGComponent.getComponentType());
+        var anglerComponent = store.getComponent(event.player(), AnglerComponent.getComponentType());
 
-        var bobberRef = store.getExternalData().getRefFromUUID(rpgComponent.getBobberId());
+        var bobberRef = store.getExternalData().getRefFromUUID(anglerComponent.getBobberId());
 
         if(!bobberRef.isValid()){
-            playerRef.sendMessage(Message.raw("DEU MERDA no bobberRef"));
             StopFishingEvent.dispatch(event.player());
             return;
         }
@@ -50,7 +47,6 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
         var bobberPyhsicsComponent = store.getComponent(bobberRef, BobberPhysicsComponent.getComponentType());
 
         if(bobberPyhsicsComponent == null){
-            playerRef.sendMessage(Message.raw("DEU MERDA no bobberphysics"));
             StopFishingEvent.dispatch(event.player());
             return;
         }
@@ -58,8 +54,6 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
         var playerId = bobberPyhsicsComponent.getPlayerId();
 
         var bobberPos = store.getComponent(bobberRef,TransformComponent.getComponentType()).getPosition();
-
-        playerRef.sendMessage(Message.raw(FishingContext.getContext(bobberPos,store,event.player()).ToString()));
 
         double distanceXZ = new Vector3d(playerPos.x, 0, playerPos.z)
                 .distance(new Vector3d(bobberPos.x, 0, bobberPos.z));
@@ -70,8 +64,6 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
         FishingContext context = FishingContext.getContext(bobberPos, store, event.player());
         FishType fishType = FishType.getRandomFish(context,new Random());
 
-        playerRef.sendMessage(Message.raw(fishType.toString()));
-
         var fishComponent = new FishComponent(playerId, (float)distanceXZ, Math.atan2(dz, dx), fishType);
 
         //coloca o fish component e passa o playerID
@@ -80,7 +72,7 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
         //tira o bobber physics system
         commandBuffer.removeComponent(bobberRef, BobberPhysicsComponent.getComponentType());
 
-        rpgComponent.setFishBiting(false);
+        anglerComponent.setFishBiting(false);
     }
 
 

@@ -135,7 +135,7 @@ public enum FishType {
     }
 
     public static boolean rightLocationCheck(FishType fishType, ZoneInfo zoneInfo){
-        return fishType.zoneXtier[zoneInfo.zone()][zoneInfo.tier()];
+        return fishType.zoneXtier[zoneInfo.zone()][zoneInfo.tier() - 1];
     }
 
     public static boolean rightTimeCheck(FishType fishType, int hour){

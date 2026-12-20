@@ -25,7 +25,7 @@ import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 import org.example.components.BobberPhysicsComponent;
 import org.example.components.FishComponent;
-import org.example.components.PlayerRPGComponent;
+import org.example.components.AnglerComponent;
 import org.example.events.StartFishingEvent;
 import org.example.events.StopFishingEvent;
 import org.example.utils.FishingContext;
@@ -65,7 +65,7 @@ public class BobberPhysicsSystem extends EntityTickingSystem<EntityStore> {
         if(bobberPhysicsComponent.getPlayerId() == null) return;
         Ref<EntityStore> playerRef = store.getExternalData().getRefFromUUID(bobberPhysicsComponent.getPlayerId());
         Vector3d playerPos= store.getComponent(playerRef, TransformComponent.getComponentType()).getPosition();
-        boolean playerIsFishing = store.getComponent(playerRef, PlayerRPGComponent.getComponentType()).isFishing();
+        boolean playerIsFishing = store.getComponent(playerRef, AnglerComponent.getComponentType()).isFishing();
 
 
 
@@ -106,9 +106,7 @@ public class BobberPhysicsSystem extends EntityTickingSystem<EntityStore> {
             StopFishingEvent.dispatch(playerRef);
         }
 
-        int fluidId = FishingContext.getFluidId(world, position);
-
-        boolean inWater = (fluidId == 7||fluidId == 9||fluidId == 12 || fluidId == 2);
+        boolean inWater = FishingContext.inWater(world,position);
 
         //seta vel e timers
         if(!bobberPhysicsComponent.inWater){
@@ -149,16 +147,14 @@ public class BobberPhysicsSystem extends EntityTickingSystem<EntityStore> {
         if(timeFishing >= timeTilCatch && playerIsFishing){
             ParticleUtil.spawnParticleEffect("Alerted", position, commandBuffer);
             SoundUtil.playSoundEvent3dToPlayer(playerRef, bobberPhysicsComponent.getWaterMoveInAudio(), SoundCategory.SFX, position, store);
-            //store.getComponent(playerRef, PlayerRef.getComponentType()).sendMessage(Message.raw("MORDEU!!!!! %f sec".formatted(timeTilCatch)));
-            store.getComponent(playerRef, PlayerRPGComponent.getComponentType()).setFishBiting(true);
+            store.getComponent(playerRef, AnglerComponent.getComponentType()).setFishBiting(true);
             timeTilCatch = setTimeTilCatch();
             timeFishing = 0f;
         }
 
         //peixe fugiu
-        if(store.getComponent(playerRef, PlayerRPGComponent.getComponentType()).isFishBiting() && timeFishing >= REEL_IN_TIME_WINDOW){
-            //store.getComponent(playerRef, PlayerRef.getComponentType()).sendMessage(Message.raw("FUGIU!!!!!"));
-            store.getComponent(playerRef, PlayerRPGComponent.getComponentType()).setFishBiting(false);
+        if(store.getComponent(playerRef, AnglerComponent.getComponentType()).isFishBiting() && timeFishing >= REEL_IN_TIME_WINDOW){
+            store.getComponent(playerRef, AnglerComponent.getComponentType()).setFishBiting(false);
         }
 
         //atualiza posição

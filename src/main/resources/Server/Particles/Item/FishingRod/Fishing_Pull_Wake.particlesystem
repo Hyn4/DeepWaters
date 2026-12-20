@@ -1,0 +1,28 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "Fishing_Pull_Jet",
+      "PositionOffset": {
+        "X": 0,
+        "Y": 0.12,
+        "Z": 0
+      }
+    },
+    {
+      "SpawnerId": "Fishing_Pull_Foam",
+      "PositionOffset": {
+        "X": 0,
+        "Y": 0.1,
+        "Z": 0
+      }
+    },
+    {
+      "SpawnerId": "Fishing_Pull_Spray",
+      "PositionOffset": {
+        "X": 0,
+        "Y": 0.08,
+        "Z": 0
+      }
+    }
+  ]
+}

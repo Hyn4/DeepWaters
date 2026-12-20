@@ -36,7 +36,7 @@ Este arquivo registra as decisões de arquitetura e design tomadas durante o des
 
 ## [ADR-0003] Desativação do Sistema de RPG / XP
 - **Data:** 2026-12-16
-- **Status:** Proposta (aguardando execução no código)
+- **Status:** Aceita (executada em 2026-12-19)
 - **Contexto:** O sistema de XP, níveis e stats (`PlayerRPGComponent`, `XPTable`, eventos de XP) foi criado no início do projeto para aprendizado de ECS, mas não se encaixa no escopo definido (ADR-0001) nem no anti-escopo contra mega RPG.
 - **Decisão:** Desativar/remover a progressão por XP/nível e atributos de RPG, concentrando a progressão do jogador em equipamento (vara, anzol, linha, boia), conhecimento dos padrões dos peixes e preparação de iscas.
 - **Classes / Arquivos afetados:** `PlayerRPGComponent`, `XPTable`, `XPGainSystem`, `GiveXPEvent`/`GiveXPHandler`, `RemoveXPEvent`/`RemoveXPHandler`, `LevelUpEvent`/`LevelUpHandler`, `RPGXpCommand`, `RPGStatCommand`, `CatchFishHandler` (que hoje dispara `GiveXPEvent`).

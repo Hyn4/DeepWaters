@@ -33,6 +33,13 @@ public record FishingContext(
         return fluidSection != null ? fluidSection.getFluidId(blockX, blockY, blockZ) : Fluid.EMPTY_ID;
     }
 
+    public static Boolean inWater(World world, Vector3d position){
+        var fluidId = getFluidId(world,position);
+        if (fluidId == Fluid.EMPTY_ID || fluidId == Fluid.UNKNOWN_ID) return false;
+        String id = Fluid.getAssetMap().getAssetOrDefault(fluidId,Fluid.UNKNOWN).getId();
+        return id != null && id.startsWith("Water");
+    }
+
     public static FishingContext getContext(Vector3d position, Store<EntityStore> store, Ref<EntityStore> player){
         var worldMapTracker = store.getComponent(player, PlayerRef.getComponentType()).getWorldMapTracker();
         var world = store.getExternalData().getWorld();

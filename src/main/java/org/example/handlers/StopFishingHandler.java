@@ -17,8 +17,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import org.example.components.FishermanComponent;
-import org.example.components.PlayerRPGComponent;
+import org.example.components.AnglerComponent;
 import org.example.events.CameraControllerEvent;
 import org.example.events.StartFishingEvent;
 import org.example.events.StopFishingEvent;
@@ -40,16 +39,15 @@ public class StopFishingHandler implements Consumer<StopFishingEvent> {
 
 
         if(player == null) return;
-        var rpg = store.getComponent(event.playerRef(), PlayerRPGComponent.getComponentType());
-        if(rpg == null) return;
+        var angler = store.getComponent(event.playerRef(), AnglerComponent.getComponentType());
+        if(angler == null) return;
 
-        if(!rpg.isFishing()) {
-            //player.sendMessage(Message.raw("Is not fishing!"));
+        if(!angler.isFishing()) {
             return;
         }
 
-        if (rpg.getBobberId() != null) {
-            var bobberRef = world.getEntityRef(rpg.getBobberId());
+        if (angler.getBobberId() != null) {
+            var bobberRef = world.getEntityRef(angler.getBobberId());
 
             try {
                 world.execute(() -> {
@@ -58,12 +56,10 @@ public class StopFishingHandler implements Consumer<StopFishingEvent> {
                     }
                     try {
                         store.removeEntity(bobberRef, RemoveReason.REMOVE);
-                    } catch (Exception e) {
-                        player.sendMessage(Message.raw(e.toString()));
+                    } catch (Exception ignored) {
                     }
                 });
-            } catch (Exception e) {
-                player.sendMessage(Message.raw("Failed to enqueue bobber remove"));
+            } catch (Exception ignored) {
             }
         }
 
@@ -72,14 +68,13 @@ public class StopFishingHandler implements Consumer<StopFishingEvent> {
             playerObj.getHudManager().removeCustomHud(player, "FishingHudKey");
         }
 
-        rpg.setBobberId(null);
-        rpg.setFishBiting(false);
+        angler.setBobberId(null);
+        angler.setFishBiting(false);
 
         MovementManager movementManager = store.getComponent(event.playerRef(), MovementManager.getComponentType());
         movementManager.applyDefaultSettings();
 
         movementManager.update(player.getPacketHandler());
-        //player.sendMessage(Message.raw("Stopped fishing!"));
-        rpg.setFishing(false);
+        angler.setFishing(false);
     }
 }

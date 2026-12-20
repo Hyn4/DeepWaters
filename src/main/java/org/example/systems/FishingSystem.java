@@ -7,7 +7,6 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.protocol.SoundCategory;
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -21,8 +20,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 import org.example.components.FishComponent;
-import org.example.components.FishermanComponent;
-import org.example.components.PlayerRPGComponent;
+import org.example.components.AnglerComponent;
 import org.example.events.CameraControllerEvent;
 import org.example.events.CatchFishEvent;
 import org.example.events.StopFishingEvent;
@@ -70,8 +68,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private World world;
     private TransformComponent bobberTransform;
     private TransformComponent playerTransform;
-    private FishermanComponent fishermanComponent;
-    private PlayerRPGComponent playerRPGComponent;
+    private AnglerComponent anglerComponent;
 
     private int fluidId;
 
@@ -94,6 +91,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private float totalTime = 0f;
     private float timeTilReelSound = 0f;
     private float timeTilSwimSound = 0f;
+    private float timeTilPullParticle = 0f;
     private float timeAtMaxTension = 0f;
     private float timeSameSide = 0f;
     private float tension = 0f;
@@ -117,7 +115,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private Behavior behavior;
     private final float maxTension = 0.99f;
     private double distanceToPlayer;
-    private double lineLenght = 15f;
+    private double lineLenght = 7f;
     Vector3d playerPos;
     Vector3d bobberPos;
     private float targetAngleLerp;
@@ -135,7 +133,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         if (!isInitialized) {
             initialize(archetypeChunk, index, store);
         }
-        if(!playerRPGComponent.isFishing()){
+        if(!anglerComponent.isFishing()){
             isInitialized = false;
         }
 
@@ -143,7 +141,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
         CALCULATE_POSITIONS_AND_DISTANCE();
 
-        GET_REEL_PLAYER_INPUT(commandBuffer, bobberPos, playerPos, player, fishermanComponent);
+        GET_REEL_PLAYER_INPUT(commandBuffer, bobberPos, playerPos, player, anglerComponent);
 
         CHANGE_FISH_SWIMMING_SIDE(store, commandBuffer);
 
@@ -163,15 +161,15 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
         CHECK_IF_CAUGHT(store, commandBuffer);
 
-        MANAGE_TENSION(dt, store, fishermanComponent, playerRef, player, playerPos);
+        MANAGE_TENSION(dt, store, anglerComponent, playerRef, player, playerPos);
 
         MANAGE_FISH_STAMINA(dt, fishComponent);
 
         SPAWN_PARTICLE(commandBuffer);
 
-        PLAY_ROD_SFX(store, fishermanComponent, fishComponent, player, playerPos);
+        PLAY_ROD_SFX(store, anglerComponent, fishComponent, player, playerPos);
 
-        INCREASE_TIMERS_RESET_INPUT(dt, fishermanComponent);
+        INCREASE_TIMERS_RESET_INPUT(dt, anglerComponent);
 
         FISH_STRUGGLE(store,commandBuffer);
 
@@ -183,11 +181,10 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
 
     private void MANAGE_HUD() {
-        if(playerRPGComponent.isFishing()) {
+        if(anglerComponent.isFishing()) {
             float lineProgress = Math.clamp(1.0f - (float)(distanceToPlayer / lineLenght),0.0f,1.0f);
             uiCommandBuilder = new UICommandBuilder();
             uiCommandBuilder.set("#LineProgress.Value", lineProgress);
-            //playerRef.sendMessage(Message.raw("line progress: %f".formatted(lineProgress)));
             
             Anchor markerAnchor = getMarkerAnchor();
 
@@ -223,7 +220,6 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     @NonNullDecl
     private Anchor getMarkerAnchor() {
         var markerAngle = Math.toRadians(-225.0 + Math.clamp(tension/maxTension, 0.0f,1.0f) * 270.0);
-        playerRef.sendMessage(Message.raw("angle: %f".formatted(markerAngle)));
         int left = (int) Math.round(centerX + radius * Math.cos(markerAngle) - markerSize / 2.0);
         int top  = (int) Math.round(centerY + radius * Math.sin(markerAngle) - markerSize / 2.0);
 
@@ -246,7 +242,17 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     }
 
     private void SPAWN_PARTICLE(CommandBuffer<EntityStore> commandBuffer){
-        ParticleUtil.spawnParticleEffect("Water_Sprint", bobberPos, 0f, 0f, 0f, splashScale, 1f, commandBuffer);
+        if (behavior == Behavior.PULLING) {
+            if (timeTilPullParticle >= 0.06f) {
+                double dx = playerPos.x - bobberPos.x;
+                double dz = playerPos.z - bobberPos.z;
+                float wakeYaw = (float) Math.atan2(-dx, -dz);
+                ParticleUtil.spawnParticleEffect("Fishing_Pull_Wake", bobberPos, wakeYaw, 0f, 0f, splashScale * 1.2f, 1f, commandBuffer);
+                timeTilPullParticle = 0f;
+            }
+        } else {
+            ParticleUtil.spawnParticleEffect("Water_Sprint", bobberPos, 0f, 0f, 0f, splashScale, 1f, commandBuffer);
+        }
     }
 
     private void CHECK_IF_CAUGHT(@NonNullDecl Store<EntityStore> store, CommandBuffer<EntityStore> commandBuffer) {
@@ -280,36 +286,34 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     }
 
     private void CHECK_IF_STILL_IN_WATER(Vector3d bobberPos) {
-        fluidId = FishingContext.getFluidId(world, bobberPos);
-        inWater = (fluidId == 7 || fluidId == 8 || fluidId == 12 || fluidId == 2);
+        inWater = FishingContext.inWater(world,bobberPos);
 
         if (!inWater) {
-            playerRef.sendMessage(Message.raw("NOT IN WATER!!!"));
             STOP_FISHING();
         }
+
     }
 
     private void CALCULATE_DISTANCE(float dt){
         float playerForceVector =  playerVerticalStrength / (Math.abs(playerVerticalStrength) + fishVerticalStrength);
         float fishForceVector = fishVerticalStrength / (Math.abs(playerVerticalStrength) + fishVerticalStrength);
         float targetDistanceChange;
-        if(fishermanComponent.isReeling()){
+        if(anglerComponent.isReeling()){
 
             targetDistanceChange =  fishForceVector - playerForceVector;
-            /*if(fishermanComponent.getHeight() >= 0.2 ) {
+            /*if(anglerComponent.getHeight() >= 0.2 ) {
 
                 targetDistanceChange = Math.clamp(targetDistanceChange* MAX_REEL_SPEED, MAX_REEL_SPEED, 0 );
 
 
             }
-            else if(fishermanComponent.getHeight() <= -0.2){
+            else if(anglerComponent.getHeight() <= -0.2){
                 targetDistanceChange = Math.clamp(Math.abs(targetDistanceChange) * maxFishVerticalSpeed,0,maxFishVerticalSpeed);
 
             }
             else{
                 targetDistanceChange = 0f;
             }*/
-            //playerRef.sendMessage(Message.raw("TDG: %.2f | PV: %.2f | FV: %.2f".formatted(targetDistanceChange, playerForceVector, fishForceVector)));
             if(targetDistanceChange > 0) {targetDistanceChange *= maxFishVerticalSpeed;}
             else targetDistanceChange *= MAX_REEL_SPEED;
         }
@@ -321,7 +325,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
 
 
-        if (distanceXZ >= 7) {
+        if (distanceXZ >= lineLenght) {
             if (targetDistanceChange > 0) {
                 targetDistanceChange = 0f;
             }
@@ -336,24 +340,19 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private void CALCULATE_TENSION(float dt){
         float targetTension;
         if(fishComponent.orbitAngle >= fishComponent.initialAngle + targetAngle - 0.05 || fishComponent.orbitAngle <= fishComponent.initialAngle - targetAngle + 0.05){
-            targetTension = (float) Math.clamp((fishermanComponent.getSide() * fishComponent.side) - (1 - fishStrengthRatio), -1,0);
-            //playerRef.sendMessage(Message.raw("OUTER"));
+            targetTension = (float) Math.clamp((anglerComponent.getSide() * fishComponent.side) - (1 - fishStrengthRatio), -1,0);
         }
         else{
-            targetTension = (float) Math.clamp(fishermanComponent.getHeight() + fishStrengthRatio, 0,1);
-           // playerRef.sendMessage(Message.raw("INNER"));
+            targetTension = (float) Math.clamp(anglerComponent.getHeight() + fishStrengthRatio, 0,1);
         }
         tension = lerp(tension, targetTension, dt * LERP_MODIFIER * 4f);
-        //playerRef.sendMessage(Message.raw("ESCAPE CHANCE: %f".formatted(CALCULATE_ESCAPE_CHANCE())));
     }
 
     private void THRASH(@NonNullDecl Store<EntityStore> store, @NonNullDecl CommandBuffer<EntityStore> commandBuffer) {
         ParticleUtil.spawnParticleEffect("Water_Sprint", bobberPos, 0f, 0f, 0f, splashScale * 3, 1f, commandBuffer);
         SoundUtil.playSoundEvent3dToPlayer(player, fishComponent.getWaterMoveOutAudio(), SoundCategory.SFX, playerPos, store);
-        //playerRef.sendMessage(Message.raw(String.valueOf(CALCULATE_ESCAPE_CHANCE())));
 
         if(random.nextFloat() <= CALCULATE_ESCAPE_CHANCE()){
-            playerRef.sendMessage(Message.raw("FISH ESCAPED!"));
             STOP_FISHING();
         }
     }
@@ -365,6 +364,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private void MANAGE_BEHAVIOR(float dt){
         if(timeTilChangeBehaviour >= 5f){
             int n = random.nextInt() % 3;
+            if(n < 0) n *= -1;
             switch(n){
                 case 0: behavior = Behavior.BALANCED; break;
                 case 1: behavior = Behavior.PULLING; break;
@@ -380,28 +380,29 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         targetAngle = lerp(targetAngle,targetAngleLerp,dt);
     }
 
-    private void INCREASE_TIMERS_RESET_INPUT(float dt, FishermanComponent fishermanComponent) {
-        fishermanComponent.setSide(0);
-        fishermanComponent.setHeight(0);
+    private void INCREASE_TIMERS_RESET_INPUT(float dt, AnglerComponent anglerComponent) {
+        anglerComponent.setSide(0);
+        anglerComponent.setHeight(0);
         timeTilChangeBehaviour += dt;
         timeSameSide += dt;
         totalTime += dt;
         timeTilSwimSound += dt;
         timeTilReelSound += dt;
+        timeTilPullParticle += dt;
         timeTilThrash += dt;
     }
 
-    private void PLAY_ROD_SFX(@NonNullDecl Store<EntityStore> store, FishermanComponent fishermanComponent, FishComponent fishComponent, Ref<EntityStore> player, Vector3d playerPos) {
+    private void PLAY_ROD_SFX(@NonNullDecl Store<EntityStore> store, AnglerComponent anglerComponent, FishComponent fishComponent, Ref<EntityStore> player, Vector3d playerPos) {
         // play reel in / reel out / max tension SFX
         if (timeTilReelSound >= 0.3f) {
             if (tension < maxTension) {
                 if (fishComponent.distanceVelocity > 0) {
-                    SoundUtil.playSoundEvent3dToPlayer(player, fishermanComponent.getReelOutAudio(), SoundCategory.SFX, playerPos, store);
+                    SoundUtil.playSoundEvent3dToPlayer(player, anglerComponent.getReelOutAudio(), SoundCategory.SFX, playerPos, store);
                 } else if (fishComponent.distanceVelocity <= 0) {
-                    SoundUtil.playSoundEvent3dToPlayer(player, fishermanComponent.getReelInAudio(), SoundCategory.SFX, playerPos, store);
+                    SoundUtil.playSoundEvent3dToPlayer(player, anglerComponent.getReelInAudio(), SoundCategory.SFX, playerPos, store);
                 }
             } else {
-                SoundUtil.playSoundEvent3dToPlayer(player, fishermanComponent.getMaxTensionAudio(), SoundCategory.SFX, playerPos, store);
+                SoundUtil.playSoundEvent3dToPlayer(player, anglerComponent.getMaxTensionAudio(), SoundCategory.SFX, playerPos, store);
             }
             timeTilReelSound = 0f;
         }
@@ -424,18 +425,17 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         }
     }
 
-    private void MANAGE_TENSION(float dt, @NonNullDecl Store<EntityStore> store, FishermanComponent fishermanComponent, PlayerRef playerRef, Ref<EntityStore> player, Vector3d playerPos) {
+    private void MANAGE_TENSION(float dt, @NonNullDecl Store<EntityStore> store, AnglerComponent anglerComponent, PlayerRef playerRef, Ref<EntityStore> player, Vector3d playerPos) {
 
         if (tension >= maxTension) {
             CameraControllerEvent.dispatch(player, CameraState.STRUGGLE, timeAtMaxTension / 10f); // esse 40f é pra transformar o intervalo de 0-2 em 0-0.05 (intensidade do camera shake é mais sensível)
             timeAtMaxTension += dt;
-            //playerRef.sendMessage(Message.raw("%f".formatted(timeAtMaxTension)));
         } else {
             if(timeAtMaxTension > 0) {timeAtMaxTension -= dt * 1.5f;}
             else timeAtMaxTension = 0;
         }
         if (timeAtMaxTension >= 2) {
-            SoundUtil.playSoundEvent3dToPlayer(player, fishermanComponent.getLineBreakAduio(), SoundCategory.SFX, playerPos, store);
+            SoundUtil.playSoundEvent3dToPlayer(player, anglerComponent.getLineBreakAduio(), SoundCategory.SFX, playerPos, store);
             STOP_FISHING();
         }
     }
@@ -484,12 +484,12 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         timeSameSide = 0f;
     }
 
-    private void GET_REEL_PLAYER_INPUT(@NonNullDecl CommandBuffer<EntityStore> commandBuffer, Vector3d bobberPos, Vector3d playerPos, Ref<EntityStore> player, @NonNullDecl FishermanComponent fishermanComponent) {
+    private void GET_REEL_PLAYER_INPUT(@NonNullDecl CommandBuffer<EntityStore> commandBuffer, Vector3d bobberPos, Vector3d playerPos, Ref<EntityStore> player, @NonNullDecl AnglerComponent anglerComponent) {
 
         double mappedSide = 0;
         double mappedHeight = 0;
 
-        if(fishermanComponent.isReeling()) {
+        if(anglerComponent.isReeling()) {
             var playerToBobber = new Vector3d(bobberPos).sub(playerPos).normalize();
             var playerHeadRotation = commandBuffer.getComponent(player, HeadRotation.getComponentType());
             var playerHeadDirection = playerHeadRotation.getDirection().normalize();
@@ -511,12 +511,12 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
                 mappedHeight = rawHeight * scale;
             }
 
-            fishermanComponent.setHeight(mappedHeight);
-            fishermanComponent.setSide(mappedSide);
+            anglerComponent.setHeight(mappedHeight);
+            anglerComponent.setSide(mappedSide);
         }
 
-        playerVerticalStrength = (float) mappedHeight * playerRPGComponent.getFishermanStrenght();
-        playerHorizontalStrength = (float) mappedSide * playerRPGComponent.getFishermanStrenght();
+        playerVerticalStrength = (float) mappedHeight * anglerComponent.getAnglerStrenght();
+        playerHorizontalStrength = (float) mappedSide * anglerComponent.getAnglerStrenght();
     }
 
     private float newTimeTilSideChange(float MIN_TIME, float MAX_TIME) {
@@ -542,18 +542,16 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.player = store.getExternalData().getRefFromUUID(fishComponent.getPlayerId());
         this.playerRef = store.getComponent(player, PlayerRef.getComponentType());
         this.playerObj = store.getComponent(player, Player.getComponentType());
-        //playerRef.sendMessage(Message.raw("Before initializing: %s".formatted(this.toString())));
 
         this.world = store.getExternalData().getWorld();
         this.bobberTransform = archetypeChunk.getComponent(index, TransformComponent.getComponentType());
         this.playerTransform = store.getComponent(player, TransformComponent.getComponentType());
-        this.fishermanComponent = store.getComponent(player, FishermanComponent.getComponentType());
-        this.playerRPGComponent = store.getComponent(player, PlayerRPGComponent.getComponentType());
+        this.anglerComponent = store.getComponent(player, AnglerComponent.getComponentType());
 
         this.fishBaseStrength = fishComponent.type.strength;
         this.fishTotalStrength = fishBaseStrength;
-        this.playerBaseStrength = playerRPGComponent.getFishermanStrenght();
-        this.rodMaxTension = fishermanComponent.getMaxTension();
+        this.playerBaseStrength = anglerComponent.getAnglerStrenght();
+        this.rodMaxTension = anglerComponent.getMaxTension();
         this.fishStrengthRatio = Behavior.BALANCED.strengthRatio;
         this.customHud = playerObj.getHudManager().getCustomHud("FishingHudKey");
         this.lastReelState = 0;
@@ -574,6 +572,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.fishRested = true;
         this.timeTilReelSound = 0f;
         this.timeTilSwimSound = 0f;
+        this.timeTilPullParticle = 0f;
         this.timeSameSide = 0f;
         this.reelingIn = false;
         this.timeTilChangeBehaviour = 0f;

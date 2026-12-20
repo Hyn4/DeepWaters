@@ -9,7 +9,6 @@ import com.hypixel.hytale.server.core.entity.entities.player.CameraManager;
 import com.hypixel.hytale.server.core.entity.entities.player.movement.MovementManager;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
-import org.example.components.PlayerRPGComponent;
 import org.example.events.CameraControllerEvent;
 import org.example.events.StopFishingEvent;
 
@@ -28,9 +27,6 @@ public class CameraControllerHandler implements Consumer<CameraControllerEvent> 
         float intensity;
 
         ServerCameraSettings settings = new ServerCameraSettings();
-
-
-        //player.sendMessage(Message.raw("Attempting camera State: %s".formatted(event.cameraState().toString())));
 
 
         switch (event.cameraState()){
@@ -81,13 +77,11 @@ public class CameraControllerHandler implements Consumer<CameraControllerEvent> 
             case THIRD_PERSON -> {
 
                 SetServerCamera packet = new SetServerCamera(ClientCameraView.ThirdPerson, false, new ServerCameraSettings());
-                player.sendMessage(Message.raw("third person"));
                 player.getPacketHandler().writeNoCache(packet);
             }
 
             case DEFAULT -> {
                 SetServerCamera packet = new SetServerCamera(ClientCameraView.FirstPerson, true, null);
-                player.sendMessage(Message.raw("DEFAULT"));
                 player.getPacketHandler().writeNoCache(packet);
             }
 
@@ -106,11 +100,8 @@ public class CameraControllerHandler implements Consumer<CameraControllerEvent> 
             }
 
             case null, default -> {
-                player.sendMessage(Message.raw("Something went wrong!"));
             }
         }
-
-        //player.sendMessage(Message.raw("Camera State set: %s".formatted(event.cameraState().toString())));
 
 
     }

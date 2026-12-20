@@ -1,0 +1,116 @@
+{
+  "RenderMode": "Erosion",
+  "Shape": "Cube",
+  "EmitOffset": {
+    "X": {
+      "Min": -0.1,
+      "Max": 0.1
+    },
+    "Y": {
+      "Min": 0.0,
+      "Max": 0.08
+    },
+    "Z": {
+      "Min": -0.06,
+      "Max": 0.06
+    }
+  },
+  "ParticleRotationInfluence": "BillboardVelocity",
+  "VelocityStretchMultiplier": 6,
+  "LinearFiltering": false,
+  "LightInfluence": 0.8,
+  "ParticleRotateWithSpawner": true,
+  "TrailSpawnerPositionMultiplier": 0.0,
+  "TrailSpawnerRotationMultiplier": 0.0,
+  "UseEmitDirection": false,
+  "SpawnBurst": true,
+  "TotalParticles": {
+    "Min": 8,
+    "Max": 12
+  },
+  "MaxConcurrentParticles": 20,
+  "ParticleLifeSpan": {
+    "Min": 0.3,
+    "Max": 0.6
+  },
+  "SpawnRate": {
+    "Min": 90,
+    "Max": 120
+  },
+  "InitialVelocity": {
+    "Speed": {
+      "Min": 4.5,
+      "Max": 10.0
+    },
+    "Yaw": {
+      "Min": -38,
+      "Max": 38
+    },
+    "Pitch": {
+      "Min": 4,
+      "Max": 48
+    }
+  },
+  "Attractors": [
+    {
+      "LinearAcceleration": {
+        "X": 0,
+        "Y": -20.0,
+        "Z": 0
+      },
+      "DampingMultiplier": {
+        "X": 0.94,
+        "Y": 0.96,
+        "Z": 0.94
+      }
+    }
+  ],
+  "Particle": {
+    "Texture": "Particles/Textures/Rnd/Drops_Color.png",
+    "FrameSize": {
+      "Width": 64,
+      "Height": 64
+    },
+    "ScaleRatioConstraint": "OneToOne",
+    "UVOption": "RandomFlipU",
+    "Animation": {
+      "0": {
+        "Opacity": 1.0,
+        "Color": "#ffffff",
+        "Scale": {
+          "X": {
+            "Min": 0.7,
+            "Max": 1.0
+          }
+        }
+      },
+      "60": {
+        "Opacity": 0.8,
+        "Color": "#b8f0ff"
+      },
+      "100": {
+        "Opacity": 0.0,
+        "Color": "#72d4ff",
+        "Scale": {
+          "X": {
+            "Min": 0.4,
+            "Max": 0.6
+          }
+        }
+      }
+    },
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 0.06,
+          "Max": 0.12
+        }
+      },
+      "Opacity": 1.0,
+      "FrameIndex": {
+        "Min": 0,
+        "Max": 3
+      }
+    }
+  }
+}

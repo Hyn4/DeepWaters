@@ -17,7 +17,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import org.example.Pages.FishingPage;
-import org.example.components.PlayerRPGComponent;
+import org.example.components.AnglerComponent;
 import org.example.events.CameraControllerEvent;
 import org.example.events.StartFishingEvent;
 import org.example.events.StopFishingEvent;
@@ -34,9 +34,9 @@ public class StartFishingHandler implements Consumer<StartFishingEvent> {
         if (!event.playerRef().isValid())return;
         var store = event.playerRef().getStore();
         var player = store.getComponent(event.playerRef(), PlayerRef.getComponentType());
-        var rpg = store.getComponent(event.playerRef(), PlayerRPGComponent.getComponentType());
-        if(rpg == null) return;
-        if(rpg.isFishing()) {
+        var angler = store.getComponent(event.playerRef(), AnglerComponent.getComponentType());
+        if(angler == null) return;
+        if(angler.isFishing()) {
             return;
         }
         var playerObj = store.getComponent(event.playerRef(), Player.getComponentType());
@@ -54,7 +54,7 @@ public class StartFishingHandler implements Consumer<StartFishingEvent> {
         movementSettings.minFallSpeedToEngageRoll = Float.MAX_VALUE;
         movementManager.update(player.getPacketHandler());
 
-        rpg.setFishing(true);
+        angler.setFishing(true);
 
 
 

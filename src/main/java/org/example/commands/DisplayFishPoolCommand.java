@@ -12,9 +12,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
-import org.example.components.PlayerRPGComponent;
-import org.example.events.GiveXPEvent;
-import org.example.events.RemoveXPEvent;
 import org.example.utils.FishType;
 import org.example.utils.FishingContext;
 
