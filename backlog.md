@@ -2,16 +2,6 @@
 
 Lista de tarefas menores e melhorias incrementais planejadas para o mod de pesca.
 
-## Minigame — Ritmo, Clareza e Game Feel
-- [ ] Criar **telegraph (aviso prévio)** antes de mudança de comportamento do peixe (efeito visual + sonoro diferentes).
-- [ ] Sinalizar com mais clareza o comportamento atual do peixe:
-  - [x] Mudar o efeito de `PULLING` para *"jogar água pra trás"* (estilo motor, indicando o peixe nadando para longe).
-  - [ ] Deixar o efeito de *splash* apenas para quando o peixe fizer `THRASHING`.
-  - [ ] Avaliar efeito visual de *"stretch"* em `PULLING` (puxar visualmente a boia mais para longe do que ela realmente está para sinalizar força/distanciamento sem alterar necessariamente a distância real até o jogador).
-- [ ] Ajustar a velocidade com que o ponteiro do molinete se move (ou aplicar *lerp*) para deixar a mudança de tensão menos brusca.
-- [ ] Deixar o minigame base mais devagar para facilitar o aprendizado de novatos e abrir espaço para a curva de dificuldade no late game e chefões.
-- [ ] Testar peixes iniciais com **uma mecânica só** cada para introduzir o jogador aos poucos ao sistema de pesca.
-
 ## Comandos de Desenvolvimento, Debug e Criativo (`/fish`)
 - [ ] **`/fish pool [distancia]`** — Evolução do `/rpg pool`: mostra o contexto e a pool considerando todas as distâncias por padrão; se uma distância for informada, filtra a pool por aquela distância.
 - [ ] **`/fish force <fishType>`** — Se a boia já estiver na água, faz esse peixe fisgar imediatamente; caso contrário, define que o próximo peixe a fisgar será esse.
@@ -34,7 +24,14 @@ Lista de tarefas menores e melhorias incrementais planejadas para o mod de pesca
 ## Concluído
 
 ### Minigame — Ritmo, Clareza e Game Feel
+- [x] Criar **telegraph (aviso prévio)** antes de mudança de comportamento do peixe (efeito visual + sonoro diferentes): janela de `0.9s` antes da troca em `FishingSystem` com redução temporária de força, movimento procedural da boia (`SET_BOBBER_POSITION`), partículas `Fishing_Telegraph_Pull`/`Thrash`/`Balanced` e sons `SFX_Telegraph_Pull`/`Thrash`/`Balanced`.
 - [x] Mudar o efeito de `PULLING` para *"jogar água pra trás"* (estilo motor, indicando o peixe nadando para longe): criado `Fishing_Pull_Wake` (`Fishing_Pull_Jet`, `Fishing_Pull_Foam`, `Fishing_Pull_Spray`) orientado em direção ao jogador em `FishingSystem.SPAWN_PARTICLE`.
+- [x] Deixar o efeito de *splash* apenas para quando o peixe fizer `THRASHING`: criado `Fishing_Water_Ripple` (`Water_Circle.png`, ~3x/s) para os demais estados, padronizado o `Y` dos efeitos da boia com `waterSurfaceParticleY = Math.round(baseBobberY) + 0.1` e mantido `Water_Sprint` exclusivo em `THRASH`.
+- [x] Avaliar efeito visual de *"stretch"* em `PULLING`: separada a distância visual (`apparentDistance`) da distância real (`fishComponent.currentDistance`), com lerp de `+1.0` bloco em `PULLING` sem afetar `distanceXZ`/`distanceToPlayer` ou regras do minigame.
+- [x] Sinalizar com mais clareza o comportamento atual do peixe (todos os subitens acima concluídos).
+- [x] Ajustar a velocidade com que o ponteiro do molinete se move (ou aplicar *lerp*) para deixar a mudança de tensão menos brusca.
+- [x] Deixar o minigame base mais devagar para facilitar o aprendizado de novatos e abrir espaço para a curva de dificuldade no late game e chefões.
+- [x] Testar peixes iniciais com **uma mecânica só** cada para introduzir o jogador aos poucos ao sistema de pesca: extraído `FishBehavior` para `org.example.utils`, adicionado `behaviorWeights` por `FishType` com sorteio ponderado (`MINNOW`: `BALANCED`/`PULLING`, `BLUEGILL`: `BALANCED`/`THRASHING`, `SALMON`: todos ponderados) e integrado em `FishingSystem`.
 
 ### Limpeza, Bugs e Refatoração (ADR-0003)
 - [x] Remover mensagens de debug do chat durante a pesca/minigame (`FishingContext`, peixe sorteado, `"angle: ..."` por tick, `"FISH!"` duplicado) — também removidos os feedbacks de texto (`"FISH!"`, `"FISH ESCAPED!"`, `"no fish =("` e `"Player sem UUID"`).

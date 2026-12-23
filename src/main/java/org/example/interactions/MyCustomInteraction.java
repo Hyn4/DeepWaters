@@ -101,7 +101,7 @@ public class MyCustomInteraction extends SimpleInstantInteraction {
             //if(playerTransformComponent == null || playerTransform==null || bobbleSpawnPos==null || playerLookDir==null || playerHead==null ) return;
 
 
-            ModelAsset modelAsset = ModelAsset.getAssetMap().getAsset("Bobber");
+            ModelAsset modelAsset = ModelAsset.getAssetMap().getAsset("Bobber_Green");
             if (modelAsset == null) {
                 modelAsset = ModelAsset.DEBUG;
 

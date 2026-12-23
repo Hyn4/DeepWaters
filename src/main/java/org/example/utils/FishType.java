@@ -3,6 +3,8 @@ package org.example.utils;
 import com.hypixel.hytale.math.Range;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Random;
 
 public enum FishType {
@@ -17,7 +19,8 @@ public enum FishType {
                     {true,true,true} //ZONE 4
             }
             ,ActiveTime.ALL
-            ,1),
+            ,1
+            ,Map.of(FishBehavior.BALANCED, 50, FishBehavior.PULLING, 50, FishBehavior.THRASHING, 0)),
 
     BLUEGILL("Fish_Bluegill_Item", 5f, 1.0f, 2.0f, 5.0f, 0.70f, 0.30f, 5f, 15f, 0.20f, 180,
             new boolean[][]{
@@ -29,7 +32,8 @@ public enum FishType {
                     {false,false,false} //ZONE 4
             }
             , ActiveTime.ALL
-            ,1),
+            ,1
+            ,Map.of(FishBehavior.BALANCED, 40, FishBehavior.PULLING, 0, FishBehavior.THRASHING, 60)),
 
     SALMON("Fish_Salmon_Item", 8f, 0.7f, 10f, 15f, 0.60f, 0.50f, 18f, 45f, 0.50f, 100,
             new boolean[][]{
@@ -41,7 +45,8 @@ public enum FishType {
                     {false,false,false} //ZONE 4
             }
             , ActiveTime.ALL
-            ,1);
+            ,1
+            ,Map.of(FishBehavior.BALANCED, 20, FishBehavior.PULLING, 45, FishBehavior.THRASHING, 35));
 
     /* TROUT_RAINBOW("Fish_Trout_Rainbow_Item", 9f, 0.6f, 1.5f, 4.0f, 0.65f, 0.35f, 22f, 50f, 0.40f, 90),
 
@@ -113,11 +118,13 @@ public enum FishType {
     public final boolean[][] zoneXtier;
     public final ActiveTime activeTime;
     public final int minDepth;
+    public final Map<FishBehavior, Integer> behaviorWeights;
 
     FishType(String itemId, float maxStamina, float staminaRegen,
              float minTimeToChangeSides, float maxTimeToChangeSides,
              float maxAngle, float tiredFishStrenghtModifier,
-             float strength, float speed, float size, int weight, boolean[][] zoneXtier, ActiveTime activeTime, int minDepth) {
+             float strength, float speed, float size, int weight, boolean[][] zoneXtier, ActiveTime activeTime, int minDepth,
+             Map<FishBehavior, Integer> behaviorWeights) {
         this.itemId = itemId;
         this.maxStamina = maxStamina;
         this.staminaRegen = staminaRegen;
@@ -132,6 +139,44 @@ public enum FishType {
         this.zoneXtier = zoneXtier;
         this.activeTime = activeTime;
         this.minDepth = minDepth;
+        this.behaviorWeights = new EnumMap<>(FishBehavior.class);
+        this.behaviorWeights.putAll(behaviorWeights);
+    }
+
+    public boolean hasMultipleBehaviors() {
+        int count = 0;
+        for (int w : behaviorWeights.values()) {
+            if (w > 0) count++;
+        }
+        return count > 1;
+    }
+
+    public FishBehavior getInitialBehavior(Random random) {
+        return getWeightedBehavior(null, random);
+    }
+
+    public FishBehavior getNextBehavior(FishBehavior current, Random random) {
+        return getWeightedBehavior(hasMultipleBehaviors() ? current : null, random);
+    }
+
+    private FishBehavior getWeightedBehavior(FishBehavior exclude, Random random) {
+        int totalWeight = 0;
+        for (Map.Entry<FishBehavior, Integer> entry : behaviorWeights.entrySet()) {
+            if (entry.getKey() == exclude) continue;
+            if (entry.getValue() > 0) totalWeight += entry.getValue();
+        }
+        if (totalWeight <= 0) return exclude != null ? exclude : FishBehavior.BALANCED;
+
+        int roll = random.nextInt(totalWeight);
+        int cumulative = 0;
+        for (Map.Entry<FishBehavior, Integer> entry : behaviorWeights.entrySet()) {
+            if (entry.getKey() == exclude) continue;
+            int w = entry.getValue();
+            if (w <= 0) continue;
+            cumulative += w;
+            if (roll < cumulative) return entry.getKey();
+        }
+        return FishBehavior.BALANCED;
     }
 
     public static boolean rightLocationCheck(FishType fishType, ZoneInfo zoneInfo){

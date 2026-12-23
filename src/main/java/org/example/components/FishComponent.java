@@ -40,6 +40,9 @@ public class FishComponent implements Component<EntityStore> {
         this.swimFastAudio = SoundEvent.getAssetMap().getIndex(SWIM_FAST_SFX);
         this.swimSlowAudio = SoundEvent.getAssetMap().getIndex(SWIM_SLOW_SFX);
         this.waterMoveOutAudio = SoundEvent.getAssetMap().getIndex(WATER_MOVE_OUT_SFX);
+        this.telegraphPullAudio = SoundEvent.getAssetMap().getIndex(TELEGRAPH_PULL_SFX);
+        this.telegraphThrashAudio = SoundEvent.getAssetMap().getIndex(TELEGRAPH_THRASH_SFX);
+        this.telegraphBalancedAudio = SoundEvent.getAssetMap().getIndex(TELEGRAPH_BALANCED_SFX);
     }
 
     public UUID getPlayerId() {
@@ -63,6 +66,9 @@ public class FishComponent implements Component<EntityStore> {
     public final String SWIM_FAST_SFX = "SFX_Fish_Fast";
     public final String SWIM_SLOW_SFX = "SFX_Fish_Slow";
     public final String WATER_MOVE_OUT_SFX = "SFX_Water_MoveOut";
+    public final String TELEGRAPH_PULL_SFX = "SFX_Telegraph_Pull";
+    public final String TELEGRAPH_THRASH_SFX = "SFX_Telegraph_Thrash";
+    public final String TELEGRAPH_BALANCED_SFX = "SFX_Telegraph_Balanced";
 
     public int getSwimFastAudio() {
         return swimFastAudio;
@@ -76,9 +82,24 @@ public class FishComponent implements Component<EntityStore> {
         return waterMoveOutAudio;
     }
 
+    public int getTelegraphPullAudio() {
+        return telegraphPullAudio;
+    }
+
+    public int getTelegraphThrashAudio() {
+        return telegraphThrashAudio;
+    }
+
+    public int getTelegraphBalancedAudio() {
+        return telegraphBalancedAudio;
+    }
+
     private int waterMoveOutAudio;
     private int swimFastAudio;
     private int swimSlowAudio;
+    private int telegraphPullAudio;
+    private int telegraphThrashAudio;
+    private int telegraphBalancedAudio;
 
 
 

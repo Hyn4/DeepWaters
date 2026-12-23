@@ -1,0 +1,19 @@
+{
+  "Volume": 2.0,
+  "PreventSoundInterruption": true,
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Dive_01.ogg",
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Dive_02.ogg",
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Dive_03.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": -2.0,
+        "MaxPitch": -0.5
+      },
+      "Volume": 1.0,
+      "Looping": false
+    }
+  ]
+}

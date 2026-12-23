@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.protocol.SoundCategory;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -25,6 +26,7 @@ import org.example.events.CameraControllerEvent;
 import org.example.events.CatchFishEvent;
 import org.example.events.StopFishingEvent;
 import org.example.utils.CameraState;
+import org.example.utils.FishBehavior;
 import org.example.utils.FishingContext;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -38,17 +40,6 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     @Override
     public Query<EntityStore> getQuery() {
         return Query.and(FishComponent.getComponentType());
-    }
-
-    private enum Behavior{
-        PULLING(0.8f, 0.3f),
-        THRASHING(0.2f, 0.8f),
-        BALANCED(0.5f, 0.5f);
-
-        public final float strengthRatio;
-        public final float targetAngle;
-
-        Behavior(float strengthRatio, float targetAngle) {this.strengthRatio = strengthRatio; this.targetAngle = targetAngle;}
     }
 
 
@@ -92,13 +83,14 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private float timeTilReelSound = 0f;
     private float timeTilSwimSound = 0f;
     private float timeTilPullParticle = 0f;
+    private float timeTilRippleParticle = 0f;
     private float timeAtMaxTension = 0f;
     private float timeSameSide = 0f;
     private float tension = 0f;
     private float currentPlayerStrenght;
     private float timeTilSideChange = 0f;
     private float targetAngle = 0.7f;
-    private final float SPEED_MODIFIER = 0.2f;
+    private final float SPEED_MODIFIER = 0.1f;
     private final float ORBIT_SPEED_MODIFIER = 0.05f;
     private final float LERP_MODIFIER = 1.0f;
     float ORBIT_LERP_MODIFIER = 2f;
@@ -112,7 +104,17 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private float playerVerticalStrength;
     private float playerHorizontalStrength;
     private float timeTilChangeBehaviour;
-    private Behavior behavior;
+    private FishBehavior behavior;
+    private FishBehavior nextBehavior;
+    private boolean isTelegraphing = false;
+    private float telegraphTimer = 0f;
+    private final float BEHAVIOR_DURATION = 5.0f;
+    private final float TELEGRAPH_DURATION = 0.4f;
+    private double baseBobberY;
+    private double waterSurfaceParticleY;
+    private float apparentDistance;
+    private final float PULLING_STRETCH_OFFSET = 1.5f;
+    private final float STRETCH_LERP_SPEED = 3.0f;
     private final float maxTension = 0.99f;
     private double distanceToPlayer;
     private double lineLenght = 7f;
@@ -137,9 +139,9 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
             isInitialized = false;
         }
 
-        MANAGE_BEHAVIOR(dt);
-
         CALCULATE_POSITIONS_AND_DISTANCE();
+
+        MANAGE_BEHAVIOR(dt, store, commandBuffer);
 
         GET_REEL_PLAYER_INPUT(commandBuffer, bobberPos, playerPos, player, anglerComponent);
 
@@ -155,7 +157,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
         MANAGE_HUD();
 
-        SET_BOBBER_POSITION();
+        SET_BOBBER_POSITION(dt);
 
         CHECK_IF_STILL_IN_WATER(bobberPos);
 
@@ -242,16 +244,21 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     }
 
     private void SPAWN_PARTICLE(CommandBuffer<EntityStore> commandBuffer){
-        if (behavior == Behavior.PULLING) {
+        if (behavior == FishBehavior.PULLING) {
             if (timeTilPullParticle >= 0.06f) {
                 double dx = playerPos.x - bobberPos.x;
                 double dz = playerPos.z - bobberPos.z;
                 float wakeYaw = (float) Math.atan2(-dx, -dz);
-                ParticleUtil.spawnParticleEffect("Fishing_Pull_Wake", bobberPos, wakeYaw, 0f, 0f, splashScale * 1.2f, 1f, commandBuffer);
+                Vector3d wakePos = new Vector3d(bobberPos.x, waterSurfaceParticleY, bobberPos.z);
+                ParticleUtil.spawnParticleEffect("Fishing_Pull_Wake", wakePos, wakeYaw, 0f, 0f, splashScale * 1.2f, 1f, commandBuffer);
                 timeTilPullParticle = 0f;
             }
         } else {
-            ParticleUtil.spawnParticleEffect("Water_Sprint", bobberPos, 0f, 0f, 0f, splashScale, 1f, commandBuffer);
+            if (timeTilRippleParticle >= 0.33f) {
+                Vector3d ripplePos = new Vector3d(bobberPos.x, waterSurfaceParticleY, bobberPos.z);
+                ParticleUtil.spawnParticleEffect("Fishing_Water_Ripple", ripplePos, 0f, 0f, 0f, splashScale, 1f, commandBuffer);
+                timeTilRippleParticle = 0f;
+            }
         }
     }
 
@@ -263,10 +270,27 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         }
     }
 
-    private void SET_BOBBER_POSITION() {
-        double targetX = initalPlayerPosition.x + Math.cos(fishComponent.orbitAngle) * fishComponent.currentDistance;//change
-        double targetZ = initalPlayerPosition.z + Math.sin(fishComponent.orbitAngle) * fishComponent.currentDistance;//change
-        bobberTransform.setPosition(new Vector3d(targetX, bobberPos.y, targetZ));
+    private void SET_BOBBER_POSITION(float dt) {
+        double orbitOffset = 0.0;
+        double targetY = baseBobberY;
+
+        if (isTelegraphing && nextBehavior != null) {
+            double progress = Math.clamp(1.0 - (telegraphTimer / TELEGRAPH_DURATION), 0.0, 1.0);
+            if (nextBehavior == FishBehavior.PULLING) {
+                targetY = baseBobberY - Math.sin(progress * Math.PI) * 0.35;
+            } else if (nextBehavior == FishBehavior.THRASHING) {
+                orbitOffset = Math.sin(progress * Math.PI * 10.0) * 0.04;
+                targetY = baseBobberY + Math.sin(progress * Math.PI) * 0.15;
+            }
+        }
+
+        float targetApparentDistance = fishComponent.currentDistance + (behavior == FishBehavior.PULLING ? PULLING_STRETCH_OFFSET : 0f);
+        apparentDistance = lerp(apparentDistance, targetApparentDistance, Math.min(1f, dt * STRETCH_LERP_SPEED));
+
+        double angle = fishComponent.orbitAngle + orbitOffset;
+        double targetX = initalPlayerPosition.x + Math.cos(angle) * apparentDistance;//change
+        double targetZ = initalPlayerPosition.z + Math.sin(angle) * apparentDistance;//change
+        bobberTransform.setPosition(new Vector3d(targetX, targetY, targetZ));
     }
 
     private void CHANGE_FISH_SWIMMING_SIDE(@NonNullDecl Store<EntityStore> store, @NonNullDecl CommandBuffer<EntityStore> commandBuffer) {
@@ -279,14 +303,16 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private void CALCULATE_POSITIONS_AND_DISTANCE() {
         playerPos = new Vector3d(playerTransform.getPosition());
         bobberPos = new Vector3d(bobberTransform.getPosition());
-        distanceXZ = new Vector3d(initalPlayerPosition.x, 0, initalPlayerPosition.z).distance(new Vector3d(bobberPos.x, 0, bobberPos.z));
-        distanceToPlayer = new Vector3d(playerPos.x, 0, playerPos.z).distance(new Vector3d(bobberPos.x, 0, bobberPos.z));
+        double realBobberX = initalPlayerPosition.x + Math.cos(fishComponent.orbitAngle) * fishComponent.currentDistance;
+        double realBobberZ = initalPlayerPosition.z + Math.sin(fishComponent.orbitAngle) * fishComponent.currentDistance;
+        distanceXZ = fishComponent.currentDistance;
+        distanceToPlayer = new Vector3d(playerPos.x, 0, playerPos.z).distance(new Vector3d(realBobberX, 0, realBobberZ));
 
         if(distanceXZ > lineLenght) STOP_FISHING();
     }
 
     private void CHECK_IF_STILL_IN_WATER(Vector3d bobberPos) {
-        inWater = FishingContext.inWater(world,bobberPos);
+        inWater = FishingContext.inWater(world, new Vector3d(bobberPos.x, baseBobberY, bobberPos.z));
 
         if (!inWater) {
             STOP_FISHING();
@@ -345,11 +371,12 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         else{
             targetTension = (float) Math.clamp(anglerComponent.getHeight() + fishStrengthRatio, 0,1);
         }
-        tension = lerp(tension, targetTension, dt * LERP_MODIFIER * 4f);
+        tension = lerp(tension, targetTension, dt * LERP_MODIFIER * 2f);
     }
 
     private void THRASH(@NonNullDecl Store<EntityStore> store, @NonNullDecl CommandBuffer<EntityStore> commandBuffer) {
-        ParticleUtil.spawnParticleEffect("Water_Sprint", bobberPos, 0f, 0f, 0f, splashScale * 3, 1f, commandBuffer);
+        Vector3d thrashPos = new Vector3d(bobberPos.x, waterSurfaceParticleY, bobberPos.z);
+        ParticleUtil.spawnParticleEffect("Water_Sprint", thrashPos, 0f, 0f, 0f, splashScale * 3, 1f, commandBuffer);
         SoundUtil.playSoundEvent3dToPlayer(player, fishComponent.getWaterMoveOutAudio(), SoundCategory.SFX, playerPos, store);
 
         if(random.nextFloat() <= CALCULATE_ESCAPE_CHANCE()){
@@ -361,23 +388,56 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         return (float) Math.clamp(( Math.abs( fishComponent.orbitAngle - fishComponent.initialAngle ) * ( Math.clamp( (tension * -1) , 0 , 1 )) /2f ) + 0.01f , 0f , 1f);
     }
 
-    private void MANAGE_BEHAVIOR(float dt){
-        if(timeTilChangeBehaviour >= 5f){
-            int n = random.nextInt() % 3;
-            if(n < 0) n *= -1;
-            switch(n){
-                case 0: behavior = Behavior.BALANCED; break;
-                case 1: behavior = Behavior.PULLING; break;
-                case 2: behavior = Behavior.THRASHING; break;
-            }
-
-
-            fishStrengthRatio = behavior.strengthRatio;
-            targetAngleLerp = behavior.targetAngle;
-
-            timeTilChangeBehaviour = 0f;
+    private void MANAGE_BEHAVIOR(float dt, @NonNullDecl Store<EntityStore> store, @NonNullDecl CommandBuffer<EntityStore> commandBuffer){
+        if (!fishComponent.type.hasMultipleBehaviors()) {
+            targetAngle = lerp(targetAngle, targetAngleLerp, dt);
+            return;
         }
-        targetAngle = lerp(targetAngle,targetAngleLerp,dt);
+
+        if (!isTelegraphing && timeTilChangeBehaviour >= BEHAVIOR_DURATION - TELEGRAPH_DURATION) {
+            nextBehavior = fishComponent.type.getNextBehavior(behavior, random);
+            isTelegraphing = true;
+            telegraphTimer = TELEGRAPH_DURATION;
+            PLAY_TELEGRAPH_CUE(nextBehavior, store, commandBuffer);
+        }
+
+        if (isTelegraphing) {
+            telegraphTimer -= dt;
+            if (telegraphTimer <= 0f) {
+                behavior = nextBehavior;
+                fishStrengthRatio = behavior.strengthRatio;
+                targetAngleLerp = behavior.targetAngle;
+                isTelegraphing = false;
+                nextBehavior = null;
+                timeTilChangeBehaviour = 0f;
+            }
+        }
+
+        targetAngle = lerp(targetAngle, targetAngleLerp, dt);
+    }
+
+    private void PLAY_TELEGRAPH_CUE(FishBehavior upcoming, @NonNullDecl Store<EntityStore> store, @NonNullDecl CommandBuffer<EntityStore> commandBuffer) {
+        Vector3d cuePos = new Vector3d(bobberPos.x, waterSurfaceParticleY, bobberPos.z);
+        switch (upcoming) {
+            case PULLING -> {
+                ParticleUtil.spawnParticleEffect("Fishing_Telegraph_Pull", cuePos, 0f, 0f, 0f, splashScale * 1.4f, 1.0f, commandBuffer);
+                if (fishComponent.getTelegraphPullAudio() != 0) {
+                    SoundUtil.playSoundEvent3dToPlayer(player, fishComponent.getTelegraphPullAudio(), SoundCategory.SFX, playerPos, store);
+                }
+            }
+            case THRASHING -> {
+                ParticleUtil.spawnParticleEffect("Fishing_Telegraph_Thrash", cuePos, 0f, 0f, 0f, splashScale * 1.4f, 1.0f, commandBuffer);
+                if (fishComponent.getTelegraphThrashAudio() != 0) {
+                    SoundUtil.playSoundEvent3dToPlayer(player, fishComponent.getTelegraphThrashAudio(), SoundCategory.SFX, playerPos, store);
+                }
+            }
+            case BALANCED -> {
+                ParticleUtil.spawnParticleEffect("Fishing_Telegraph_Balanced", cuePos, 0f, 0f, 0f, splashScale * 1.2f, 1.0f, commandBuffer);
+                if (fishComponent.getTelegraphBalancedAudio() != 0) {
+                    SoundUtil.playSoundEvent3dToPlayer(player, fishComponent.getTelegraphBalancedAudio(), SoundCategory.SFX, playerPos, store);
+                }
+            }
+        }
     }
 
     private void INCREASE_TIMERS_RESET_INPUT(float dt, AnglerComponent anglerComponent) {
@@ -389,6 +449,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         timeTilSwimSound += dt;
         timeTilReelSound += dt;
         timeTilPullParticle += dt;
+        timeTilRippleParticle += dt;
         timeTilThrash += dt;
     }
 
@@ -459,6 +520,9 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
             }
 
             fishTotalStrength = fishBaseStrength;
+        }
+        if (isTelegraphing) {
+            fishTotalStrength *= 0.65f;
         }
         fishVerticalStrength = fishTotalStrength * fishStrengthRatio;
         fishHorizontalStrength = fishTotalStrength - fishVerticalStrength;
@@ -552,7 +616,6 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.fishTotalStrength = fishBaseStrength;
         this.playerBaseStrength = anglerComponent.getAnglerStrenght();
         this.rodMaxTension = anglerComponent.getMaxTension();
-        this.fishStrengthRatio = Behavior.BALANCED.strengthRatio;
         this.customHud = playerObj.getHudManager().getCustomHud("FishingHudKey");
         this.lastReelState = 0;
 
@@ -562,7 +625,15 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.maxFishVerticalSpeed = (fishComponent.type.speed/100f) * 0.3f;
         this.splashScale = fishComponent.type.getSizeClass().particleScale;
         this.initalPlayerPosition = new Vector3d(playerTransform.getPosition());
-        this.behavior = Behavior.BALANCED;
+        this.baseBobberY = bobberTransform.getPosition().y;
+        this.waterSurfaceParticleY = Math.round(baseBobberY) + 0.1;
+        this.apparentDistance = fishComponent.currentDistance;
+        this.behavior = fishComponent.type.getInitialBehavior(random);
+        this.fishStrengthRatio = this.behavior.strengthRatio;
+        this.targetAngleLerp = this.behavior.targetAngle;
+        this.nextBehavior = null;
+        this.isTelegraphing = false;
+        this.telegraphTimer = 0f;
 
         // Reset session state for new minigame
         this.tension = 0f;
@@ -573,6 +644,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.timeTilReelSound = 0f;
         this.timeTilSwimSound = 0f;
         this.timeTilPullParticle = 0f;
+        this.timeTilRippleParticle = 0f;
         this.timeSameSide = 0f;
         this.reelingIn = false;
         this.timeTilChangeBehaviour = 0f;

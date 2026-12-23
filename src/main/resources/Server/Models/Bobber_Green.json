@@ -1,0 +1,11 @@
+{
+  "Model": "Items/Tools/Bobber/Fishing_Bobber_Green.blockymodel",
+  "Texture": "Items/Tools/Bobber/Fishing_Bobber_Green_Texture.png",
+  "HitBox": {
+    "Max": {
+      "Z": 0.25,
+      "Y": 0.25,
+      "X": 0.25
+    }
+  }
+}

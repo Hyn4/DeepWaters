@@ -1,0 +1,21 @@
+{
+  "Volume": 1.0,
+  "PreventSoundInterruption": true,
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Swim_01.ogg",
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Swim_02.ogg",
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Swim_03.ogg",
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Swim_04.ogg",
+        "Sounds/NPC/Ocean/Shark_Hammerhead/Shark_Swim_05.ogg"
+      ],
+      "RandomSettings": {
+        "MinPitch": -0.5,
+        "MaxPitch": 0.5
+      },
+      "Volume": -1.0,
+      "Looping": false
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "RenderMode": "BlendAdd",
+  "Shape": "Cube",
+  "EmitOffset": {
+    "X": { "Min": 0, "Max": 0 },
+    "Y": { "Min": 0.02, "Max": 0.04 },
+    "Z": { "Min": 0, "Max": 0 }
+  },
+  "ParticleRotationInfluence": "None",
+  "LinearFiltering": true,
+  "LightInfluence": 0.3,
+  "ParticleRotateWithSpawner": false,
+  "TrailSpawnerPositionMultiplier": 1,
+  "TrailSpawnerRotationMultiplier": 1,
+  "SpawnBurst": true,
+  "TotalParticles": {
+    "Min": 2,
+    "Max": 2
+  },
+  "MaxConcurrentParticles": 4,
+  "ParticleLifeSpan": {
+    "Min": 0.7,
+    "Max": 0.85
+  },
+  "SpawnRate": {
+    "Min": 20,
+    "Max": 20
+  },
+  "InitialVelocity": {
+    "Speed": { "Min": 0, "Max": 0 },
+    "Yaw": { "Min": 0, "Max": 0 },
+    "Pitch": { "Min": 0, "Max": 0 }
+  },
+  "Particle": {
+    "Texture": "Particles/Textures/Circles/Water_Trail.png",
+    "FrameSize": {
+      "Width": 128,
+      "Height": 128
+    },
+    "ScaleRatioConstraint": "OneToOne",
+    "Animation": {
+      "0": {
+        "Opacity": 0.0,
+        "Color": "#33d6ff",
+        "Scale": { "X": { "Min": 2.4, "Max": 2.6 } }
+      },
+      "20": {
+        "Opacity": 0.85,
+        "Color": "#66e8ff",
+        "Scale": { "X": { "Min": 1.8, "Max": 2.0 } }
+      },
+      "75": {
+        "Opacity": 0.9,
+        "Color": "#d6faff",
+        "Scale": { "X": { "Min": 0.5, "Max": 0.6 } }
+      },
+      "100": {
+        "Opacity": 0.0,
+        "Color": "#ffffff",
+        "Scale": { "X": { "Min": 0.15, "Max": 0.2 } }
+      }
+    },
+    "InitialAnimationFrame": {
+      "Rotation": {
+        "X": { "Min": 90, "Max": 90 },
+        "Y": { "Min": 0, "Max": 0 },
+        "Z": { "Min": 0, "Max": 360 }
+      },
+      "Scale": { "X": { "Min": 0.55, "Max": 0.65 } },
+      "Opacity": 0.8,
+      "FrameIndex": { "Min": 0, "Max": 0 }
+    }
+  }
+}

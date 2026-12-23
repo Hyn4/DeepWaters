@@ -1,0 +1,20 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "Fishing_Telegraph_Thrash_Burst",
+      "PositionOffset": {
+        "X": 0,
+        "Y": 0.12,
+        "Z": 0
+      }
+    },
+    {
+      "SpawnerId": "Fishing_Telegraph_Thrash_Flash",
+      "PositionOffset": {
+        "X": 0,
+        "Y": 0.45,
+        "Z": 0
+      }
+    }
+  ]
+}
