@@ -1,4 +1,4 @@
-rootProject.name = "RPGmod"
+rootProject.name = "ExtremeAngling"
 
 plugins {
     // See documentation on https://scaffoldit.dev
@@ -21,8 +21,8 @@ hytale {
     }
 
     manifest {
-        Group = "HytaleModding"
-        Name = "RPGmod"
-        Main = "org.example.RPGmod"
+        Group = "Hyn4"
+        Name = "ExtremeAngling"
+        Main = "org.example.ExtremeAngling"
     }
 }

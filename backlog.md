@@ -1,6 +1,33 @@
-# Backlog — Melhorias e Ajustes do Mod
+# Backlog — Melhorias e Ajustes do Mod Extreme Angling
 
 Lista de tarefas menores e melhorias incrementais planejadas para o mod de pesca.
+
+## Pool de Peixes por Distância de Arremesso (ADR-0005 / ADR-0007)
+- [ ] **Arremesso com força variável (`ChargingInteraction` + `MyCustomInteraction`):**
+  - [ ] Adicionar propriedade configurável de potência/velocidade de lançamento (ex.: `LaunchPower`) no `BuilderCodec` de `MyCustomInteraction`.
+  - [ ] Configurar múltiplos degraus de carga no `Next` do `Charging` em `vara_de_pesca.json` (ex.: arremesso curto, médio e longo) mapeados para potências diferentes.
+  - [ ] Alinhar os limites máximos de distância entre `BobberPhysicsSystem` (hoje `20f`) e `FishingSystem` (`lineLength`) com o alcance da vara/linha.
+- [ ] **Incluir distância no `FishingContext`:**
+  - [ ] Adicionar `double castDistance` ao record `FishingContext` e ao `ToString()`.
+  - [ ] Passar a distância horizontal (`distanceXZ`) calculada entre jogador e boia em `StartMinigameHandler` ao chamar `FishingContext.getContext(...)`.
+  - [ ] Suportar consulta sem filtro de distância (ex.: valor sentinela `< 0`) para uso padrão do comando `/fish pool`.
+- [ ] **Filtragem por distância em `FishType`:**
+  - [ ] Adicionar campos `minDistance` e `maxDistance` em `FishType` e definir faixas iniciais para `MINNOW`, `BLUEGILL` e `SALMON` (para validar a curva de curto/médio/longo alcance).
+  - [ ] Implementar `rightDistanceCheck(FishingContext)` e integrá-lo ao filtro de peixes elegíveis (`getAvailableFish` / `getRandomFish`), preservando o fallback seguro quando a pool ficar vazia.
+
+## Customização de Vara, Upgrades na Mesa e Slot de Isca (ADR-0008)
+- [ ] **Modelo de dados de modificadores na vara (`ItemStack` metadata):**
+  - [ ] Criar classe/record de modificadores da vara (ex.: linha, anzol, boia e parâmetros derivados como alcance, comprimento da linha, tolerância à tensão e controle de fuga) com `BuilderCodec` e `KeyedCodec`.
+  - [ ] Criar utilitário para ler/gravar esses modificadores na instância do `ItemStack` (`withMetadata` / `getFromMetadataOrDefault`) com valores padrão para varas recém-craftadas.
+- [ ] **Tooltip dinâmico por instância (`ItemDisplayMetadata`):**
+  - [ ] Atualizar `ItemDisplayMetadata` (`ItemDisplayMetadata.KEYED_CODEC`) sempre que a vara receber upgrade na mesa ou trocar de isca, exibindo os componentes equipados e status relevantes no cliente.
+- [ ] **Slot de isca na própria vara (`ItemStackItemContainer`):**
+  - [ ] Configurar `ItemStackContainerConfig` (capacidade `1`) no item da vara e aplicar filtro (`SlotFilter` / `TagFilter`) aceitando apenas itens de isca.
+  - [ ] Integrar leitura e consumo de isca no fluxo de pesca (`StartMinigameHandler` / `CatchFishHandler`) e passar a isca ativa para o `FishingContext` (preparando suporte à isca específica de Boss).
+- [ ] **Mesa customizada de upgrades:**
+  - [ ] Criar o bloco/bancada customizada e sua UI/interação para aplicar upgrades estruturais (linha, anzol, boia) na vara (reutilizável futuramente para montagem do mapa do Boss).
+- [ ] **Integração dos modificadores no minigame e arremesso:**
+  - [ ] Ler os modificadores da vara equipada em `MyCustomInteraction` (potência/alcance de arremesso), `BobberPhysicsSystem` (limite de distância) e `FishingSystem` (`lineLength`, tolerância em tensão máxima, chance de fuga e atributos da boia/anzol).
 
 ## Comandos de Desenvolvimento, Debug e Criativo (`/fish`)
 - [ ] **`/fish pool [distancia]`** — Evolução do `/rpg pool`: mostra o contexto e a pool considerando todas as distâncias por padrão; se uma distância for informada, filtra a pool por aquela distância.

@@ -3,6 +3,7 @@ package org.example;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import org.example.commands.AnglerCommand;
 import org.example.components.BobberPhysicsComponent;
 import org.example.components.FishComponent;
 import org.example.components.AnglerComponent;
@@ -15,9 +16,9 @@ import org.example.systems.BobberPhysicsSystem;
 import org.example.systems.FishingSystem;
 import org.example.systems.PlayerJoinSystem;
 
-public class RPGmod extends JavaPlugin {
+public class ExtremeAngling extends JavaPlugin {
 
-    public RPGmod(JavaPluginInit init){
+    public ExtremeAngling(JavaPluginInit init){
         super(init);
     }
 
@@ -40,6 +41,8 @@ public class RPGmod extends JavaPlugin {
         registry.registerSystem(new PlayerJoinSystem());
         registry.registerSystem(new BobberPhysicsSystem());
         registry.registerSystem(new FishingSystem());
+
+        getCommandRegistry().registerCommand(new AnglerCommand());
 
         getEventRegistry().register(StartFishingEvent.class, new StartFishingHandler());
         getEventRegistry().register(StopFishingEvent.class, new StopFishingHandler());

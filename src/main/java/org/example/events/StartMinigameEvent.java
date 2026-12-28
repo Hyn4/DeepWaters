@@ -1,6 +1,6 @@
 package org.example.events;
 
-import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.event.IEvent;
 import com.hypixel.hytale.event.IEventDispatcher;
@@ -11,14 +11,14 @@ import javax.annotation.Nonnull;
 
 public record StartMinigameEvent(
         @Nonnull Ref<EntityStore> player,
-        @Nonnull CommandBuffer<EntityStore> commandBuffer
+        @Nonnull ComponentAccessor<EntityStore> componentAccessor
 ) implements IEvent<Void> {
-    public static void dispatch(Ref<EntityStore> player, CommandBuffer<EntityStore> commandBuffer){
+    public static void dispatch(Ref<EntityStore> player, ComponentAccessor<EntityStore> componentAccessor){
         IEventDispatcher<StartMinigameEvent, StartMinigameEvent> dispatcher =
                 HytaleServer.get().getEventBus().dispatchFor(StartMinigameEvent.class);
 
         if(dispatcher.hasListener()){
-            dispatcher.dispatch(new StartMinigameEvent(player, commandBuffer));
+            dispatcher.dispatch(new StartMinigameEvent(player, componentAccessor));
         }
     }
 

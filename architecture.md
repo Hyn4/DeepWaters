@@ -1,20 +1,20 @@
-# Arquitetura do Projeto — RPGmod
+# Arquitetura do Projeto — Extreme Angling
 
-Este documento descreve a organização atual do projeto **RPGmod** com base na estrutura observada no repositório.
+Este documento descreve a organização atual do projeto **Extreme Angling** com base na estrutura observada no repositório.
 
 ## Configuração e Build
 - **Build System:** Gradle (`build.gradle.kts`, `settings.gradle.kts`)
 - **Plugin Hytale:** `dev.scaffoldit` (`0.2.+`), patchline `pre-release`, versão `latest`
 - **Manifest:**
-  - `Group`: `HytaleModding`
-  - `Name`: `RPGmod`
-  - `Main`: `org.example.RPGmod`
+  - `Group`: `Hyn4`
+  - `Name`: `Extreme Angling`
+  - `Main`: `org.example.ExtremeAngling`
 
 ## Estrutura de Pacotes (`src/main/java/org/example/`)
 
 | Pacote | Papel observado | Exemplos de classes existentes |
 | --- | --- | --- |
-| `org.example` | Ponto de entrada do mod | `RPGmod.java` |
+| `org.example` | Ponto de entrada do mod | `ExtremeAngling.java` |
 | `commands` | Comandos do mod | `DisplayFishPoolCommand`, `RpgCommand`, `RPGSpawnCommand`, `RPGStatCommand`, `RPGXpCommand` |
 | `components` | Componentes de entidades/estado (ECS) | `BobberPhysicsComponent`, `FishComponent`, `FishermanComponent`, `PlayerRPGComponent` |
 | `events` | Definições de eventos do mod | `CameraControllerEvent`, `CatchFishEvent`, `GiveXPEvent`, `LevelUpEvent`, `RemoveXPEvent`, `StartFishingEvent`, `StartMinigameEvent`, `StopFishingEvent` |

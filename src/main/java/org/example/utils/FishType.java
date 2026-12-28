@@ -46,7 +46,21 @@ public enum FishType {
             }
             , ActiveTime.ALL
             ,1
-            ,Map.of(FishBehavior.BALANCED, 20, FishBehavior.PULLING, 45, FishBehavior.THRASHING, 35));
+            ,Map.of(FishBehavior.BALANCED, 20, FishBehavior.PULLING, 45, FishBehavior.THRASHING, 35)),
+
+    NONE("Fish_Minnow_Item",0f,0f,0f,0f,0f,0f,0f,0f,0f,0,
+            new boolean[][]{
+                    //TIER:   1     2    3
+                    {false,false,false}, //ZONE 0
+                    {false,false,false}, //ZONE 1
+                    {false,false,false}, //ZONE 2
+                    {false,false,false}, // ZONE 3
+                    {false,false,false} //ZONE 4
+            }
+            , ActiveTime.ALL
+            , 1
+            , Map.of(FishBehavior.BALANCED, 20, FishBehavior.PULLING, 45, FishBehavior.THRASHING, 35)
+            );
 
     /* TROUT_RAINBOW("Fish_Trout_Rainbow_Item", 9f, 0.6f, 1.5f, 4.0f, 0.65f, 0.35f, 22f, 50f, 0.40f, 90),
 
@@ -228,6 +242,21 @@ public enum FishType {
         return MINNOW;
     }
 
+    public static FishType getFishByName(String name){
+        for (FishType f: values()){
+            if (f.name().equals(name)) return f;
+        }
+        return null;
+    }
+
+    public static ArrayList<String> getFishTypeNames(){
+        ArrayList<String> names = new ArrayList<String>();
+        for (FishType f: values()){
+            names.add(f.name());
+        }
+        return names;
+    }
+
 
     public static ArrayList<FishType> getFishPool(FishingContext context){
         boolean rightLocation, rightDepth, rightTime, rightY;
@@ -307,9 +336,6 @@ public enum FishType {
             minTimeToChangeSides, maxTimeToChangeSides);
         }
     }
-
-
-
 
 
 

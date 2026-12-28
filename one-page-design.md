@@ -1,4 +1,4 @@
-# One-Page Design — Mod de Pesca (RPGmod)
+# One-Page Design — Extreme Angling
 
 ## 1. Pitch
 Um mod de pesca para Hytale focado em **combate tático em cabo de guerra** no estilo *River Monsters*: cada fisgada é uma batalha onde o peixe luta pela própria vida, exigindo reflexos rápidos e leitura de padrões de movimento e dicas sensoriais para sobreviver e progredir pelas zonas do Hytale até enfrentar o **Peixe Boss** de cada zona.

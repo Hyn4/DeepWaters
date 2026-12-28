@@ -1,6 +1,6 @@
 # Decisões de Arquitetura e Design (ADRs)
 
-Este arquivo registra as decisões de arquitetura e design tomadas durante o desenvolvimento do **RPGmod**.
+Este arquivo registra as decisões de arquitetura e design tomadas durante o desenvolvimento do **Extreme Angling**.
 
 ## Formato para Novas Decisões
 
@@ -68,3 +68,29 @@ Este arquivo registra as decisões de arquitetura e design tomadas durante o des
   - **Equipamento vs. Habilidade:** upgrades de vara, linha, anzol e boia ampliam limites físicos e margem de erro, enquanto dominar o ritmo e os padrões continua sendo o fator decisivo.
 - **Classes / Arquivos afetados:** `FishingSystem`, `FishComponent`, `FishType`, `FishingUI`, `backlog.md`.
 - **Consequências:** Exige telegrafia audiovisual clara antes de trocas de comportamento, feedback visual distinto para cada estado do peixe (`PULLING` vs. `THRASHING` vs. cansado) e suavização na resposta do ponteiro de tensão.
+
+## [ADR-0007] Detalhamento de Design: Pool de Peixes Guiada pela Distância de Arremesso
+- **Data:** 2026-12-23
+- **Status:** Aceita
+- **Contexto:** A ADR-0005 estabeleceu que a distância do arremesso guia a dificuldade e a escolha de risco/recompensa do jogador. É necessário definir as regras concretas de como o arremesso controla essa distância e como ela filtra a pool de peixes.
+- **Decisão:**
+  1. **Controle de Distância por Carga (`ChargingInteraction`):** O jogador controla a força do arremesso pelo tempo que segura o botão secundário (barra de progresso nativa do `Charging`). O JSON de cada vara define os degraus de carga (`Next`) e a potência de lançamento associada, de modo que varas melhores alcançam distâncias maiores de forma natural.
+  2. **Medição da Distância:** A distância considerada para a pool é a distância horizontal (`distanceXZ`) entre o jogador (com movimento restrito durante a pesca) e a boia na água.
+  3. **Faixas de Distância por Espécie (`minDistance` / `maxDistance`):** Cada `FishType` define uma faixa de distância onde pode aparecer:
+     - **Curta distância:** peixes menores/iniciais, luta mais curta e foco em aprendizado (pouca folga de linha consumida).
+     - **Média distância:** peixes intermediários com padrões mistos.
+     - **Longa distância:** peixes grandes/difíceis e raros, exigindo vara com maior alcance e linha mais longa no carretel.
+  4. **Fallback Seguro:** Caso nenhum peixe da zona/horário/profundidade atenda à distância exata, a pool mantém fallback (ex.: `MINNOW`) para nunca impedir a fisgada.
+- **Classes / Arquivos afetados:** `vara_de_pesca.json` (e futuras varas), `MyCustomInteraction`, `BobberPhysicsSystem`, `StartMinigameHandler`, `FishingContext`, `FishType`, `FishingSystem`, `backlog.md`.
+- **Consequências:** Conecta diretamente o ato físico do arremesso à seleção da pool, permite criar novas varas apenas via JSON configurando os degraus de `Charging` e prepara o terreno para o filtro opcional de distância em `/fish pool [distancia]`.
+
+## [ADR-0008] Customização de Vara: Upgrades na Mesa (Metadata) + Slot de Isca na Vara
+- **Data:** 2026-12-23
+- **Status:** Aceita
+- **Contexto:** O mod prevê progressão de equipamento por vara, linha, anzol, boia e iscas específicas (incluindo iscas de Boss), sem criar centenas de variações estáticas de JSON de itens nem depender de atributos de RPG.
+- **Decisão:** Adotar um modelo híbrido por instância de `ItemStack`:
+  1. **Modificadores estruturais (linha, anzol, boia e melhorias da vara):** aplicados **apenas na mesa customizada** e armazenados na metadata da instância da vara (`ItemStack.withMetadata` / `getFromMetadataOrDefault` via `BuilderCodec`).
+  2. **Isca (Bait):** equipada diretamente em um **slot real na própria vara** via `ItemStackItemContainer` (filtrado para itens de isca), permitindo trocar e consumir iscas em campo (como a isca específica do Boss na arena).
+  3. **Tooltip dinâmico por instância:** atualizar `ItemDisplayMetadata` (`ItemDisplayMetadata.KEYED_CODEC`) na vara para exibir no cliente os modificadores instalados e a isca equipada.
+- **Classes / Arquivos afetados:** `ItemStack`, `ItemStackItemContainer`, `ItemDisplayMetadata` (APIs do Hytale verificadas no `Server-0.9.0-pre.1.1-sources.jar`), mesa customizada (a criar), `MyCustomInteraction`, `FishingSystem`, `StartMinigameHandler`.
+- **Consequências:** Dá papel claro e permanente à mesa customizada (upgrades estruturais + montagem de mapa do Boss) enquanto mantém agilidade em campo para trocar/consumir iscas direto na vara.

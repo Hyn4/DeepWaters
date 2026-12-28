@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
+import org.example.utils.FishType;
 
 import java.util.UUID;
 
@@ -26,6 +27,7 @@ public class AnglerComponent implements Component<EntityStore> {
     public AnglerComponent(){
 
         this.uiCommandBuilder = new UICommandBuilder();
+        this.nextFish = FishType.NONE;
 
         reelInAudio = SoundEvent.getAssetMap().getIndex(REEL_IN_SFX);
         reelOutAudio = SoundEvent.getAssetMap().getIndex(REEL_OUT_SFX);
@@ -134,9 +136,15 @@ public class AnglerComponent implements Component<EntityStore> {
         return 8f;
     }
 
+    public void setNextFish(FishType nextFish){
+        this.nextFish = nextFish;
+    }
+    public FishType getNextFish(){return this.nextFish;}
+
     private int reelInAudio;
     private int reelOutAudio;
     private int maxTensionAudio;
     private int lineBreakAduio;
+    private FishType nextFish; //debug
 
 }

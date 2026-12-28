@@ -32,7 +32,7 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
         if (!event.player().isValid()) return;
         var store = event.player().getStore();
         var playerRef = store.getComponent(event.player(), PlayerRef.getComponentType());
-        var commandBuffer = event.commandBuffer();
+        var commandBuffer = event.componentAccessor();
         var playerPos = store.getComponent(event.player(), TransformComponent.getComponentType()).getPosition();
 
         var anglerComponent = store.getComponent(event.player(), AnglerComponent.getComponentType());
@@ -60,9 +60,15 @@ public class StartMinigameHandler implements Consumer<StartMinigameEvent> {
 
         double dx = bobberPos.x - playerPos.x;
         double dz = bobberPos.z - playerPos.z;
+        FishType fishType;
 
-        FishingContext context = FishingContext.getContext(bobberPos, store, event.player());
-        FishType fishType = FishType.getRandomFish(context,new Random());
+        if(anglerComponent.getNextFish().equals(FishType.NONE)){
+            FishingContext context = FishingContext.getContext(bobberPos, store, event.player());
+            fishType = FishType.getRandomFish(context,new Random());
+        }else{
+            fishType = anglerComponent.getNextFish();
+            anglerComponent.setNextFish(FishType.NONE);
+        }
 
         var fishComponent = new FishComponent(playerId, (float)distanceXZ, Math.atan2(dz, dx), fishType);
 

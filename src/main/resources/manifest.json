@@ -1,9 +1,9 @@
 {
-    "Group": "HytaleModding",
-    "Name": "RPGmod",
+    "Group": "Hyn4",
+    "Name": "ExtremeAngling",
     "Version": "1.0",
     "Authors": [],
     "DisabledByDefault": false,
     "IncludesAssetPack": true,
-    "Main": "org.example.RPGmod"
+    "Main": "org.example.ExtremeAngling"
 }
