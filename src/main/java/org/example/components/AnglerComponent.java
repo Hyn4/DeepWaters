@@ -43,6 +43,21 @@ public class AnglerComponent implements Component<EntityStore> {
 
     private boolean isFishing = false;
 
+    public boolean isDebugMode() {
+        return debugMode;
+    }
+
+    public void setDebugMode(boolean debugMode) {
+        this.debugMode = debugMode;
+    }
+
+    public void toggleDebugMode(){
+        this.debugMode = !this.debugMode;
+    }
+
+
+    private boolean debugMode = false;
+
     private UUID bobberId;
 
     public double getSide() {

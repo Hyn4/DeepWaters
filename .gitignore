@@ -58,3 +58,4 @@ devserver/universe/worlds/*/resources/
 
 ### Agents ###
 .agents
+/.idea/.name

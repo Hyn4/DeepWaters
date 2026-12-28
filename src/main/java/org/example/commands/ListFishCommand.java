@@ -15,7 +15,7 @@ import org.example.components.AnglerComponent;
 import org.example.events.StartMinigameEvent;
 import org.example.utils.FishType;
 
-public class ListFishCommand extends AbstractPlayerCommand {
+public class ListFishCommandListFishCommand extends AbstractPlayerCommand {
 
     public ListFishCommand(){
         super("list","Lists all the fish available to catch");

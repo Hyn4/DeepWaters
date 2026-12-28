@@ -125,6 +125,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
     private float timeTilThrash;
     private Player playerObj;
     private CustomUIHud customHud;
+    private CustomUIHud debugHud;
     UICommandBuilder uiCommandBuilder;
     private int lastReelState = 0;
 
@@ -175,10 +176,6 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
 
         FISH_STRUGGLE(store,commandBuffer);
 
-        /*TODO maybe I can convey what the fish is doing by showing text above the bobber like a comic book
-        (huf puf - tired, *Struggle* - when thrasing, hooked! - when stabilizing stamina back to 0, and also for the differnt behaviors,
-        could give it some more character, maybe a comic book style could be a trope for the mod)*/
-
     }
 
 
@@ -191,6 +188,10 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
             Anchor markerAnchor = getMarkerAnchor();
 
             uiCommandBuilder.setObject("#TensionMarker.Anchor", markerAnchor);
+
+            if(anglerComponent.isDebugMode()){
+
+            }
 
             if(fishComponent.distanceVelocity > 0.003 ){
                 if(lastReelState != 1) {
@@ -617,6 +618,7 @@ public class FishingSystem extends EntityTickingSystem<EntityStore> {
         this.playerBaseStrength = anglerComponent.getAnglerStrenght();
         this.rodMaxTension = anglerComponent.getMaxTension();
         this.customHud = playerObj.getHudManager().getCustomHud("FishingHudKey");
+        this.debugHud = playerObj.getHudManager().getCustomHud("DebugHudKey");
         this.lastReelState = 0;
 
 
